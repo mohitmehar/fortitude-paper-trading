@@ -1,0 +1,40 @@
+{
+  "compilerOptions": {
+    // ES2022, not Next's default ES2017: rupee amounts are integer paise and
+    // cross into this app as `bigint` (R10), and bigint literals need ES2020+.
+    "target": "ES2022",
+    "lib": ["dom", "dom.iterable", "esnext"],
+    "allowJs": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "noEmit": true,
+    "esModuleInterop": true,
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "jsx": "react-jsx",
+    "incremental": true,
+    "plugins": [
+      {
+        "name": "next"
+      }
+    ],
+    "paths": {
+      "@/*": ["./*"]
+    }
+  },
+  "include": [
+    "next-env.d.ts",
+    "**/*.ts",
+    "**/*.tsx",
+    ".next/types/**/*.ts",
+    ".next/dev/types/**/*.ts",
+    "**/*.mts",
+    "node_modules/.cache/next-standin/types/**/*.ts",
+    "node_modules/.cache/next-standin/dev/types/**/*.ts",
+    ".next-wave2web/types/**/*.ts",
+    ".next-wave2web/dev/types/**/*.ts"
+  ],
+  "exclude": ["node_modules", "e2e"]
+}

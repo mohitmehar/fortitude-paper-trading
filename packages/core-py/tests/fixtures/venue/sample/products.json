@@ -1,0 +1,414 @@
+{
+ "success": true,
+ "result": [
+  {
+   "id": 9000,
+   "symbol": "XAUTUSD",
+   "description": "XAUT sample perpetual",
+   "contract_type": "perpetual_futures",
+   "state": "live",
+   "trading_status": "operational",
+   "contract_value": "0.001",
+   "contract_unit_currency": "XAUT",
+   "tick_size": "0.01",
+   "maker_commission_rate": "0.0001",
+   "taker_commission_rate": "0.0001",
+   "initial_margin": "1",
+   "maintenance_margin": "0.5",
+   "default_leverage": "100.000000000000000000",
+   "max_leverage_notional": "50000",
+   "impact_size": 1000,
+   "liquidation_penalty_factor": "0.2",
+   "quoting_asset": {
+    "symbol": "USD"
+   },
+   "settling_asset": {
+    "symbol": "USD"
+   },
+   "underlying_asset": {
+    "symbol": "XAUT"
+   },
+   "product_specs": {
+    "rate_exchange_interval": 14400
+   }
+  },
+  {
+   "id": 9001,
+   "symbol": "SLVONUSD",
+   "description": "SLVON sample perpetual",
+   "contract_type": "perpetual_futures",
+   "state": "live",
+   "trading_status": "operational",
+   "contract_value": "0.1",
+   "contract_unit_currency": "SLVON",
+   "tick_size": "0.01",
+   "maker_commission_rate": "0.0001",
+   "taker_commission_rate": "0.0001",
+   "initial_margin": "2",
+   "maintenance_margin": "1",
+   "default_leverage": "50.000000000000000000",
+   "max_leverage_notional": "50000",
+   "impact_size": 1000,
+   "liquidation_penalty_factor": "0.2",
+   "quoting_asset": {
+    "symbol": "USD"
+   },
+   "settling_asset": {
+    "symbol": "USD"
+   },
+   "underlying_asset": {
+    "symbol": "SLVON"
+   },
+   "product_specs": {
+    "rate_exchange_interval": 28800
+   }
+  },
+  {
+   "id": 9002,
+   "symbol": "OILUSD",
+   "description": "OIL sample perpetual",
+   "contract_type": "perpetual_futures",
+   "state": "live",
+   "trading_status": "operational",
+   "contract_value": "0.1",
+   "contract_unit_currency": "OIL",
+   "tick_size": "0.01",
+   "maker_commission_rate": "0.0002",
+   "taker_commission_rate": "0.0002",
+   "initial_margin": "4",
+   "maintenance_margin": "2",
+   "default_leverage": "25.000000000000000000",
+   "max_leverage_notional": "50000",
+   "impact_size": 1000,
+   "liquidation_penalty_factor": "0.2",
+   "quoting_asset": {
+    "symbol": "USD"
+   },
+   "settling_asset": {
+    "symbol": "USD"
+   },
+   "underlying_asset": {
+    "symbol": "OIL"
+   },
+   "product_specs": {
+    "rate_exchange_interval": 28800
+   }
+  },
+  {
+   "id": 9003,
+   "symbol": "QQQBUSD",
+   "description": "QQQB sample perpetual",
+   "contract_type": "perpetual_futures",
+   "state": "live",
+   "trading_status": "operational",
+   "contract_value": "0.01",
+   "contract_unit_currency": "QQQB",
+   "tick_size": "0.01",
+   "maker_commission_rate": "0.0002",
+   "taker_commission_rate": "0.0002",
+   "initial_margin": "1",
+   "maintenance_margin": "0.5",
+   "default_leverage": "100.000000000000000000",
+   "max_leverage_notional": "50000",
+   "impact_size": 1000,
+   "liquidation_penalty_factor": "0.2",
+   "quoting_asset": {
+    "symbol": "USD"
+   },
+   "settling_asset": {
+    "symbol": "USD"
+   },
+   "underlying_asset": {
+    "symbol": "QQQB"
+   },
+   "product_specs": {
+    "rate_exchange_interval": 28800
+   }
+  },
+  {
+   "id": 9004,
+   "symbol": "SPYBUSD",
+   "description": "SPYB sample perpetual",
+   "contract_type": "perpetual_futures",
+   "state": "live",
+   "trading_status": "operational",
+   "contract_value": "0.01",
+   "contract_unit_currency": "SPYB",
+   "tick_size": "0.01",
+   "maker_commission_rate": "0.0002",
+   "taker_commission_rate": "0.0002",
+   "initial_margin": "1",
+   "maintenance_margin": "0.5",
+   "default_leverage": "100.000000000000000000",
+   "max_leverage_notional": "50000",
+   "impact_size": 1000,
+   "liquidation_penalty_factor": "0.2",
+   "quoting_asset": {
+    "symbol": "USD"
+   },
+   "settling_asset": {
+    "symbol": "USD"
+   },
+   "underlying_asset": {
+    "symbol": "SPYB"
+   },
+   "product_specs": {
+    "rate_exchange_interval": 28800
+   }
+  },
+  {
+   "id": 9005,
+   "symbol": "NVDABUSD",
+   "description": "NVDAB sample perpetual",
+   "contract_type": "perpetual_futures",
+   "state": "live",
+   "trading_status": "operational",
+   "contract_value": "0.01",
+   "contract_unit_currency": "NVDAB",
+   "tick_size": "0.01",
+   "maker_commission_rate": "0.0002",
+   "taker_commission_rate": "0.0002",
+   "initial_margin": "1",
+   "maintenance_margin": "0.5",
+   "default_leverage": "100.000000000000000000",
+   "max_leverage_notional": "50000",
+   "impact_size": 1000,
+   "liquidation_penalty_factor": "0.2",
+   "quoting_asset": {
+    "symbol": "USD"
+   },
+   "settling_asset": {
+    "symbol": "USD"
+   },
+   "underlying_asset": {
+    "symbol": "NVDAB"
+   },
+   "product_specs": {
+    "rate_exchange_interval": 28800
+   }
+  },
+  {
+   "id": 9006,
+   "symbol": "TSLABUSD",
+   "description": "TSLAB sample perpetual",
+   "contract_type": "perpetual_futures",
+   "state": "live",
+   "trading_status": "operational",
+   "contract_value": "0.01",
+   "contract_unit_currency": "TSLAB",
+   "tick_size": "0.01",
+   "maker_commission_rate": "0.0002",
+   "taker_commission_rate": "0.0002",
+   "initial_margin": "1",
+   "maintenance_margin": "0.5",
+   "default_leverage": "100.000000000000000000",
+   "max_leverage_notional": "50000",
+   "impact_size": 1000,
+   "liquidation_penalty_factor": "0.2",
+   "quoting_asset": {
+    "symbol": "USD"
+   },
+   "settling_asset": {
+    "symbol": "USD"
+   },
+   "underlying_asset": {
+    "symbol": "TSLAB"
+   },
+   "product_specs": {
+    "rate_exchange_interval": 28800
+   }
+  },
+  {
+   "id": 9007,
+   "symbol": "AAPLBUSD",
+   "description": "AAPLB sample perpetual",
+   "contract_type": "perpetual_futures",
+   "state": "live",
+   "trading_status": "operational",
+   "contract_value": "0.01",
+   "contract_unit_currency": "AAPLB",
+   "tick_size": "0.01",
+   "maker_commission_rate": "0.0002",
+   "taker_commission_rate": "0.0002",
+   "initial_margin": "1",
+   "maintenance_margin": "0.5",
+   "default_leverage": "100.000000000000000000",
+   "max_leverage_notional": "50000",
+   "impact_size": 1000,
+   "liquidation_penalty_factor": "0.2",
+   "quoting_asset": {
+    "symbol": "USD"
+   },
+   "settling_asset": {
+    "symbol": "USD"
+   },
+   "underlying_asset": {
+    "symbol": "AAPLB"
+   },
+   "product_specs": {
+    "rate_exchange_interval": 28800
+   }
+  },
+  {
+   "id": 9008,
+   "symbol": "BTCUSD",
+   "description": "BTC sample perpetual",
+   "contract_type": "perpetual_futures",
+   "state": "live",
+   "trading_status": "operational",
+   "contract_value": "0.001",
+   "contract_unit_currency": "BTC",
+   "tick_size": "0.01",
+   "maker_commission_rate": "0.0002",
+   "taker_commission_rate": "0.0002",
+   "initial_margin": "0.5",
+   "maintenance_margin": "0.25",
+   "default_leverage": "200.000000000000000000",
+   "max_leverage_notional": "50000",
+   "impact_size": 1000,
+   "liquidation_penalty_factor": "0.2",
+   "quoting_asset": {
+    "symbol": "USD"
+   },
+   "settling_asset": {
+    "symbol": "USD"
+   },
+   "underlying_asset": {
+    "symbol": "BTC"
+   },
+   "product_specs": {
+    "rate_exchange_interval": 28800
+   }
+  },
+  {
+   "id": 9050,
+   "symbol": "ABC_INR",
+   "description": "XAUT sample perpetual",
+   "contract_type": "spot",
+   "state": "live",
+   "trading_status": "operational",
+   "contract_value": "0.001",
+   "contract_unit_currency": "XAUT",
+   "tick_size": "0.01",
+   "maker_commission_rate": "0.0001",
+   "taker_commission_rate": "0.0001",
+   "initial_margin": "1",
+   "maintenance_margin": "0.5",
+   "default_leverage": "100.000000000000000000",
+   "max_leverage_notional": "50000",
+   "impact_size": 1000,
+   "liquidation_penalty_factor": "0.2",
+   "quoting_asset": {
+    "symbol": "USD"
+   },
+   "settling_asset": {
+    "symbol": "USD"
+   },
+   "underlying_asset": {
+    "symbol": "XAUT"
+   },
+   "product_specs": {
+    "rate_exchange_interval": 14400
+   }
+  },
+  {
+   "id": 9051,
+   "symbol": "C-XAUT-4000-011226",
+   "description": "XAUT sample perpetual",
+   "contract_type": "call_options",
+   "state": "live",
+   "trading_status": "operational",
+   "contract_value": "0.001",
+   "contract_unit_currency": "XAUT",
+   "tick_size": "0.01",
+   "maker_commission_rate": "0.0001",
+   "taker_commission_rate": "0.0001",
+   "initial_margin": "1",
+   "maintenance_margin": "0.5",
+   "default_leverage": "100.000000000000000000",
+   "max_leverage_notional": "50000",
+   "impact_size": 1000,
+   "liquidation_penalty_factor": "0.2",
+   "quoting_asset": {
+    "symbol": "USD"
+   },
+   "settling_asset": {
+    "symbol": "USD"
+   },
+   "underlying_asset": {
+    "symbol": "XAUT"
+   },
+   "product_specs": {
+    "rate_exchange_interval": 14400
+   }
+  },
+  {
+   "id": 9052,
+   "symbol": "P-XAUT-4000-011226",
+   "description": "XAUT sample perpetual",
+   "contract_type": "put_options",
+   "state": "live",
+   "trading_status": "operational",
+   "contract_value": "0.001",
+   "contract_unit_currency": "XAUT",
+   "tick_size": "0.01",
+   "maker_commission_rate": "0.0001",
+   "taker_commission_rate": "0.0001",
+   "initial_margin": "1",
+   "maintenance_margin": "0.5",
+   "default_leverage": "100.000000000000000000",
+   "max_leverage_notional": "50000",
+   "impact_size": 1000,
+   "liquidation_penalty_factor": "0.2",
+   "quoting_asset": {
+    "symbol": "USD"
+   },
+   "settling_asset": {
+    "symbol": "USD"
+   },
+   "underlying_asset": {
+    "symbol": "XAUT"
+   },
+   "product_specs": {
+    "rate_exchange_interval": 14400
+   }
+  },
+  {
+   "id": 9053,
+   "symbol": "MV-XAUT-4000-011226",
+   "description": "XAUT sample perpetual",
+   "contract_type": "move_options",
+   "state": "live",
+   "trading_status": "operational",
+   "contract_value": "0.001",
+   "contract_unit_currency": "XAUT",
+   "tick_size": "0.01",
+   "maker_commission_rate": "0.0001",
+   "taker_commission_rate": "0.0001",
+   "initial_margin": "1",
+   "maintenance_margin": "0.5",
+   "default_leverage": "100.000000000000000000",
+   "max_leverage_notional": "50000",
+   "impact_size": 1000,
+   "liquidation_penalty_factor": "0.2",
+   "quoting_asset": {
+    "symbol": "USD"
+   },
+   "settling_asset": {
+    "symbol": "USD"
+   },
+   "underlying_asset": {
+    "symbol": "XAUT"
+   },
+   "product_specs": {
+    "rate_exchange_interval": 14400
+   }
+  }
+ ],
+ "meta": {
+  "after": null,
+  "before": null,
+  "limit": 3000,
+  "total_count": 13
+ }
+}

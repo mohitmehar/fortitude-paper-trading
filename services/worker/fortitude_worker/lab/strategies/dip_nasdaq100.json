@@ -1,0 +1,42 @@
+{
+  "name": "Buy the dip: Nasdaq 100",
+  "version": 1,
+  "instrument": "NASDAQ100",
+  "timeframe": "1d",
+  "source": {
+    "idea": "Mean reversion: buy a sharp one-day fall while the index is above its 200-day average, take a small gain or leave after a week.",
+    "url": "https://en.wikipedia.org/wiki/Mean_reversion_(finance)"
+  },
+  "cases": [
+    {
+      "id": "dip",
+      "label": "Long after a 2% one-day fall in an uptrend",
+      "direction": "long",
+      "entry": {
+        "all_of": [
+          {
+            "type": "price_change",
+            "window_hours": 24,
+            "op": "<=",
+            "pct": "-2"
+          },
+          {
+            "type": "ma",
+            "kind": "sma",
+            "period": 200,
+            "op": "above"
+          }
+        ]
+      },
+      "target": {
+        "pct_from_entry": "3"
+      },
+      "time_exit": {
+        "after_days": 7
+      },
+      "stop": {
+        "pct_from_entry": "2"
+      }
+    }
+  ]
+}

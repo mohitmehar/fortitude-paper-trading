@@ -1,0 +1,12 @@
+{
+  "code": "0",
+  "msg": "",
+  "data": [
+    {
+      "instId": "BTC-USDT-SWAP",
+      "fundingRate": "0.00006",
+      "fundingTime": "1762500000000",
+      "ts": "1762500000000"
+    }
+  ]
+}

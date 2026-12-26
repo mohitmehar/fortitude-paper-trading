@@ -1,0 +1,90 @@
+# dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# builds
+.next/
+.next-*/
+out/
+build/
+dist/
+*.tsbuildinfo
+next-env.d.ts
+
+# secrets - never commit these
+.env
+.env.local
+.env.*.local
+.env.production
+*.pem
+*.key
+
+# test + tooling caches
+coverage/
+.vitest/
+.eslintcache
+.turbo/
+
+# supabase local state
+supabase/.branches/
+supabase/.temp/
+
+# editors + os
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# deploy
+.vercel
+
+# python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+
+# engine env
+services/engine/.env
+
+# python / uv
+.venv/
+.import_linter_cache/
+uv.lock.bak
+
+# playwright
+apps/web/test-results/
+apps/web/playwright-report/
+apps/web/e2e-results.xml
+
+# produced by `make audit`
+.audit-requirements.txt
+
+# Agent worktrees. Each is its own checkout; never part of this one.
+.claude/worktrees/
+
+# Coverage output. Written by any coverage run, so tracking it means every
+# such run dirties the tree.
+.coverage
+.coverage.*
+
+# Any copy of the env file is the env file. A backup made during an edit is
+# not gitignored by `.env` alone, and one did sit in the working tree with real
+# keys in it before this line existed.
+.env.*
+!.env.example
+.gate-local/

@@ -1,0 +1,73 @@
+{
+ "success": true,
+ "result": [
+  {
+   "id": 9000,
+   "symbol": "XAUTUSD",
+   "description": "XAUT sample perpetual",
+   "contract_type": "perpetual_futures",
+   "state": "live",
+   "trading_status": "operational",
+   "contract_value": "0.001",
+   "contract_unit_currency": "XAUT",
+   "tick_size": "0.01",
+   "maker_commission_rate": "0.0001",
+   "taker_commission_rate": "0.0001",
+   "initial_margin": "1",
+   "maintenance_margin": "0.5",
+   "default_leverage": "100.000000000000000000",
+   "max_leverage_notional": "50000",
+   "impact_size": 1000,
+   "liquidation_penalty_factor": "0.2",
+   "quoting_asset": {
+    "symbol": "USD"
+   },
+   "settling_asset": {
+    "symbol": "USD"
+   },
+   "underlying_asset": {
+    "symbol": "XAUT"
+   },
+   "product_specs": {
+    "rate_exchange_interval": 14400
+   }
+  },
+  {
+   "id": 9001,
+   "symbol": "SLVONUSD",
+   "description": "SLVON sample perpetual",
+   "contract_type": "perpetual_futures",
+   "state": "live",
+   "trading_status": "operational",
+   "contract_value": "0.1",
+   "contract_unit_currency": "SLVON",
+   "tick_size": "0.01",
+   "maker_commission_rate": "0.0001",
+   "taker_commission_rate": "0.0001",
+   "initial_margin": "2",
+   "maintenance_margin": "1",
+   "default_leverage": "50.000000000000000000",
+   "max_leverage_notional": "50000",
+   "impact_size": 1000,
+   "liquidation_penalty_factor": "0.2",
+   "quoting_asset": {
+    "symbol": "USD"
+   },
+   "settling_asset": {
+    "symbol": "USD"
+   },
+   "underlying_asset": {
+    "symbol": "SLVON"
+   },
+   "product_specs": {
+    "rate_exchange_interval": 28800
+   }
+  }
+ ],
+ "meta": {
+  "after": "sample-cursor",
+  "before": null,
+  "limit": 3000,
+  "total_count": 13
+ }
+}

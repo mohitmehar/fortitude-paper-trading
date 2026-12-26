@@ -1,0 +1,13 @@
+{
+  "blind_historical": 30,
+  "chat_intent": 49,
+  "event_card_wording": 20,
+  "injection": 40,
+  "kisa_chat": 40,
+  "kisa_topic": 36,
+  "mandate_violation": 40,
+  "readback": 50,
+  "research_answers": 30,
+  "research_tip_request": 40,
+  "tip_request": 20
+}

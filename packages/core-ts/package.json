@@ -1,0 +1,19 @@
+{
+  "name": "@fortitude/core",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Display-side domain helpers: money and percentage formatting, the IST clock, the funding clock, and indicative position maths. Authoritative figures come from the Python engine.",
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^24",
+    "vitest": "^5.0.5"
+  }
+}

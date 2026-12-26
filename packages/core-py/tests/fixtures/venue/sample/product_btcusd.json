@@ -1,0 +1,34 @@
+{
+ "success": true,
+ "result": {
+  "id": 9008,
+  "symbol": "BTCUSD",
+  "description": "BTC sample perpetual",
+  "contract_type": "perpetual_futures",
+  "state": "live",
+  "trading_status": "operational",
+  "contract_value": "0.001",
+  "contract_unit_currency": "BTC",
+  "tick_size": "0.01",
+  "maker_commission_rate": "0.0002",
+  "taker_commission_rate": "0.0002",
+  "initial_margin": "0.5",
+  "maintenance_margin": "0.25",
+  "default_leverage": "200.000000000000000000",
+  "max_leverage_notional": "50000",
+  "impact_size": 1000,
+  "liquidation_penalty_factor": "0.2",
+  "quoting_asset": {
+   "symbol": "USD"
+  },
+  "settling_asset": {
+   "symbol": "USD"
+  },
+  "underlying_asset": {
+   "symbol": "BTC"
+  },
+  "product_specs": {
+   "rate_exchange_interval": 28800
+  }
+ }
+}

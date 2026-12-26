@@ -1,0 +1,28 @@
+{
+  "name": "Apple short dip, hourly",
+  "version": 1,
+  "instrument": "APPLE",
+  "timeframe": "1h",
+  "source": {
+    "idea": "Short-horizon mean reversion: buy a sharp two-hour dip (2-period RSI under 10) while above the 200-hour average, sell on the rebound or after a day.",
+    "url": "https://en.wikipedia.org/wiki/Mean_reversion_(finance)"
+  },
+  "cases": [
+    {
+      "id": "dip",
+      "label": "Long after a sharp dip in an uptrend, out on the rebound or after a day",
+      "direction": "long",
+      "entry": {
+        "all_of": [
+          { "type": "ma", "kind": "sma", "period": 200, "op": "above" },
+          { "type": "rsi", "period": 2, "op": "<", "level": 10 }
+        ]
+      },
+      "signal_exit": {
+        "all_of": [{ "type": "rsi", "period": 2, "op": ">", "level": 70 }]
+      },
+      "time_exit": { "after_hours": 24 },
+      "stop": { "pct_from_entry": "2" }
+    }
+  ]
+}

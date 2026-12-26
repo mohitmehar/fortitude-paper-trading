@@ -1,0 +1,40 @@
+{
+  "_comment": [
+    "Task -> tier routing. Spec 01: 'changing the routing file changes the model",
+    "with no code change'.",
+    "",
+    "Tiers, not model IDs. The IDs live in config (ANTHROPIC_MODEL_LARGE and",
+    "ANTHROPIC_MODEL_SMALL) because a model ID is a deployment detail and this",
+    "file is a product decision about which tasks deserve the better model.",
+    "",
+    "THE DAY-3 MODEL TEST HAS NOT RUN. Spec 01's last feature picks a model per",
+    "task by measuring candidates on the eval sets, and it costs real money, so",
+    "the owner runs it (OPEN-QUESTIONS Q6). Until then these are the tiers spec",
+    "01 states: large for read-backs and agent decisions, small for explanations",
+    "and tagging. The split is about consequence rather than difficulty - a",
+    "read-back is what the trader confirms."
+  ],
+  "version": "0.1.0-pre-day3",
+  "default_tier": "large",
+  "tasks": {
+    "explain_term": {
+      "tier": "small",
+      "agent_task": false,
+      "note": "Spec 01 ships this one task. Wrong wording is a bad sentence, not a bad trade."
+    },
+    "readback": {
+      "tier": "large",
+      "agent_task": false,
+      "note": "What the trader confirms. Gets the model least likely to paraphrase a number."
+    },
+    "tag_news": {
+      "tier": "small",
+      "agent_task": false
+    },
+    "agent_decision": {
+      "tier": "large",
+      "agent_task": true,
+      "note": "Draws on the agent's reserve, and abstains rather than downgrading past the cap."
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+ "timezone": "UTC",
+ "symbols": [
+  {
+   "symbol": "XAUTUSDT",
+   "status": "TRADING",
+   "baseAsset": "XAUT",
+   "quoteAsset": "USDT"
+  }
+ ]
+}

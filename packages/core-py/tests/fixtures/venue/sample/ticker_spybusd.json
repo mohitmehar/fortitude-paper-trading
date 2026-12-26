@@ -1,0 +1,26 @@
+{
+ "success": true,
+ "result": {
+  "symbol": "SPYBUSD",
+  "product_id": 9004,
+  "contract_type": "perpetual_futures",
+  "contract_value": "0.01",
+  "tick_size": "0.01",
+  "mark_price": "654.50259743",
+  "spot_price": "653.848",
+  "close": 654.5,
+  "open": 661.05,
+  "high": 667.59,
+  "low": 647.96,
+  "quotes": {
+   "best_bid": "654.49",
+   "best_ask": "654.51",
+   "bid_size": "3243",
+   "ask_size": "2316"
+  },
+  "funding_rate": "0.005",
+  "volume": 24923.94,
+  "time": "2026-11-02T04:00:00.000000Z",
+  "timestamp": 1793642400000000
+ }
+}

@@ -1,0 +1,14 @@
+[
+  {
+    "symbol": "BTCUSDT",
+    "bidPrice": "100100.00",
+    "askPrice": "100100.10",
+    "time": 1762500000000
+  },
+  {
+    "symbol": "ETHUSDT",
+    "bidPrice": "3500.00",
+    "askPrice": "3500.10",
+    "time": 1762500000000
+  }
+]

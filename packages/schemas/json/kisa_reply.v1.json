@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fortitude.app/schemas/kisa_reply.v1.json",
+  "title": "Kisa model reply",
+  "description": "What the model may return when it answers a question to Kisa: a verdict, up to four short sentences that cite code-computed facts by id, and up to three links from a fixed list. Every figure in an answer is a {fN} placeholder that code replaces with the fact's own value; the model writes no digit, no number word, no link of its own and no instruction to trade. A reply that fails this schema, or the code checks after it, is not shown (rule 4).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["verdict", "sentences", "links"],
+  "properties": {
+    "verdict": {
+      "enum": ["answer", "decline_advice", "decline_action", "cannot_answer"],
+      "description": "decline_advice: he asked for a tip, a direction or a prediction. decline_action: he asked Kisa to place, change or close something. cannot_answer: the facts do not answer it."
+    },
+    "sentences": {
+      "type": "array",
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["text", "facts"],
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240,
+            "description": "Plain words. Figures only as {fN} placeholders naming a fact id."
+          },
+          "facts": {
+            "type": "array",
+            "maxItems": 6,
+            "items": { "type": "string", "pattern": "^f[0-9]{1,2}$" }
+          }
+        }
+      }
+    },
+    "links": {
+      "type": "array",
+      "maxItems": 3,
+      "items": {
+        "enum": [
+          "/home",
+          "/positions",
+          "/limits",
+          "/rules",
+          "/news",
+          "/trade/ticket",
+          "/trade/card",
+          "/strategies",
+          "/activity",
+          "/agent",
+          "/automate",
+          "/settings",
+          "/stop",
+          "/feedback"
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "success": true,
+  "result": [
+    {
+      "id": 90001,
+      "symbol": "XAUTUSD",
+      "contract_type": "perpetual_futures",
+      "contract_value": "0.001",
+      "contract_unit_currency": "XAUT",
+      "quoting_asset": { "symbol": "USD" },
+      "settling_asset": { "symbol": "USD" },
+      "underlying_asset": { "symbol": "XAUT" },
+      "tick_size": "0.5",
+      "min_size": 1,
+      "maker_commission_rate": "0.0002",
+      "taker_commission_rate": "0.0005",
+      "default_leverage": "20",
+      "funding_interval_hours": 8,
+      "initial_margin": "2",
+      "maintenance_margin": "1",
+      "liquidation_penalty_factor": "0.0005",
+      "impact_size": 100
+    },
+    {
+      "id": 90003,
+      "symbol": "OILUSD",
+      "contract_type": "perpetual_futures",
+      "contract_value": "1",
+      "quoting_asset": { "symbol": "USD" },
+      "settling_asset": { "symbol": "USD" },
+      "underlying_asset": { "symbol": "USO" },
+      "tick_size": "0.01",
+      "min_size": 1,
+      "maker_commission_rate": "0.0002",
+      "taker_commission_rate": "0.0005",
+      "default_leverage": "10",
+      "funding_interval_hours": 8,
+      "initial_margin": "5",
+      "maintenance_margin": "2.5",
+      "impact_size": 50
+    },
+    {
+      "id": 70000,
+      "symbol": "BTCUSD-C-100000-311226",
+      "contract_type": "call_options",
+      "contract_value": "0.001",
+      "quoting_asset": { "symbol": "USD" },
+      "settling_asset": { "symbol": "USD" },
+      "tick_size": "0.5",
+      "min_size": 1,
+      "maker_commission_rate": "0.0003",
+      "taker_commission_rate": "0.0005",
+      "default_leverage": "1"
+    }
+  ]
+}

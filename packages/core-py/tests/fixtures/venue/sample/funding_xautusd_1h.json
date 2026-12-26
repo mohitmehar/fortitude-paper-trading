@@ -1,0 +1,93 @@
+{
+ "success": true,
+ "result": [
+  {
+   "open": 0.005,
+   "high": 0.005,
+   "low": 0.005,
+   "close": 0.005,
+   "time": 1793642400,
+   "volume": null
+  },
+  {
+   "open": 0.005,
+   "high": 0.005,
+   "low": 0.005,
+   "close": 0.005,
+   "time": 1793638800,
+   "volume": null
+  },
+  {
+   "open": 0.005,
+   "high": 0.005,
+   "low": 0.005,
+   "close": 0.005,
+   "time": 1793635200,
+   "volume": null
+  },
+  {
+   "open": 0.005,
+   "high": 0.005,
+   "low": 0.005,
+   "close": 0.005,
+   "time": 1793631600,
+   "volume": null
+  },
+  {
+   "open": 0.005,
+   "high": 0.005,
+   "low": 0.005,
+   "close": 0.005,
+   "time": 1793628000,
+   "volume": null
+  },
+  {
+   "open": 0.005,
+   "high": 0.005,
+   "low": 0.005,
+   "close": 0.005,
+   "time": 1793624400,
+   "volume": null
+  },
+  {
+   "open": 0.005,
+   "high": 0.005,
+   "low": 0.005,
+   "close": 0.005,
+   "time": 1793620800,
+   "volume": null
+  },
+  {
+   "open": 0.005,
+   "high": 0.005,
+   "low": 0.005,
+   "close": 0.005,
+   "time": 1793617200,
+   "volume": null
+  },
+  {
+   "open": 0.005,
+   "high": 0.005,
+   "low": 0.005,
+   "close": 0.005,
+   "time": 1793613600,
+   "volume": null
+  },
+  {
+   "open": 0.005,
+   "high": 0.005,
+   "low": 0.005,
+   "close": 0.005,
+   "time": 1793610000,
+   "volume": null
+  },
+  {
+   "open": 0.005,
+   "high": 0.005,
+   "low": 0.005,
+   "close": 0.005,
+   "time": 1793606400,
+   "volume": null
+  }
+ ]
+}

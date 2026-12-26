@@ -1,0 +1,26 @@
+{
+ "success": true,
+ "result": {
+  "symbol": "OILUSD",
+  "product_id": 9002,
+  "contract_type": "perpetual_futures",
+  "contract_value": "0.1",
+  "tick_size": "0.01",
+  "mark_price": "118.85171117",
+  "spot_price": "118.733",
+  "close": 118.85,
+  "open": 120.04,
+  "high": 121.23,
+  "low": 117.66,
+  "quotes": {
+   "best_bid": "118.84",
+   "best_ask": "118.86",
+   "bid_size": "4698",
+   "ask_size": "1506"
+  },
+  "funding_rate": "0.005",
+  "volume": 4222.986,
+  "time": "2026-11-02T04:00:00.000000Z",
+  "timestamp": 1793642400000000
+ }
+}

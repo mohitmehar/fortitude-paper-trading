@@ -1,0 +1,26 @@
+{
+ "success": true,
+ "result": {
+  "symbol": "TSLABUSD",
+  "product_id": 9006,
+  "contract_type": "perpetual_futures",
+  "contract_value": "0.01",
+  "tick_size": "0.01",
+  "mark_price": "401.39310105",
+  "spot_price": "400.992",
+  "close": 401.39,
+  "open": 405.41,
+  "high": 409.42,
+  "low": 397.38,
+  "quotes": {
+   "best_bid": "401.38",
+   "best_ask": "401.40",
+   "bid_size": "999",
+   "ask_size": "2070"
+  },
+  "funding_rate": "0.005",
+  "volume": 62734.621,
+  "time": "2026-11-02T04:00:00.000000Z",
+  "timestamp": 1793642400000000
+ }
+}

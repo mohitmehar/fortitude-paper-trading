@@ -1,0 +1,42 @@
+{
+  "name": "Gold hourly breakout, both ways",
+  "version": 1,
+  "instrument": "GOLD",
+  "timeframe": "1h",
+  "source": {
+    "idea": "Channel breakout on hourly bars, long or short: trade a break of the 5-day range in the direction of the 200-hour average, leave when the 50-hour average is crossed.",
+    "url": "https://en.wikipedia.org/wiki/Breakout_(technical_analysis)"
+  },
+  "cases": [
+    {
+      "id": "up",
+      "label": "Long when gold breaks its 5-day high above the 200-hour average",
+      "direction": "long",
+      "entry": {
+        "all_of": [
+          { "type": "ma", "kind": "sma", "period": 200, "op": "above" },
+          { "type": "range_break", "days": 5, "op": "breaks_high" }
+        ]
+      },
+      "signal_exit": {
+        "all_of": [{ "type": "ma", "kind": "ema", "period": 50, "op": "below" }]
+      },
+      "stop": { "pct_from_entry": "3" }
+    },
+    {
+      "id": "down",
+      "label": "Short when gold breaks its 5-day low below the 200-hour average",
+      "direction": "short",
+      "entry": {
+        "all_of": [
+          { "type": "ma", "kind": "sma", "period": 200, "op": "below" },
+          { "type": "range_break", "days": 5, "op": "breaks_low" }
+        ]
+      },
+      "signal_exit": {
+        "all_of": [{ "type": "ma", "kind": "ema", "period": 50, "op": "above" }]
+      },
+      "stop": { "pct_from_entry": "3" }
+    }
+  ]
+}

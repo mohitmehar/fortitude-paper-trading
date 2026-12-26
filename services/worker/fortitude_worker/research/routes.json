@@ -1,0 +1,10 @@
+{
+  "_comment": "Module 5 routes. Wording a timeline is a cheap-model job (D4): small tier. Model ids come from config (ANTHROPIC_MODEL_SMALL), never from here.",
+  "version": "0.1.0-m5",
+  "default_tier": "small",
+  "tasks": {
+    "research_timeline": {"tier": "small", "agent_task": false, "note": "Orders already-computed facts. Writes no sentence."},
+    "research_draft_check": {"tier": "small", "agent_task": false, "note": "Layer 3: labels a draft facts_only|direction|target|other."},
+    "screen_headline": {"tier": "small", "agent_task": false, "note": "H2 step D: clean|suspicious."}
+  }
+}

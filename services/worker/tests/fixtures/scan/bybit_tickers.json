@@ -1,0 +1,40 @@
+{
+  "retCode": 0,
+  "retMsg": "OK",
+  "time": 1762500000000,
+  "result": {
+    "category": "linear",
+    "list": [
+      {
+        "symbol": "BTCUSDT",
+        "lastPrice": "100100",
+        "fundingRate": "0.00008",
+        "openInterest": "55000.5",
+        "volume24h": "120000.1",
+        "turnover24h": "12000000000",
+        "bid1Price": "100099.9",
+        "ask1Price": "100100.0"
+      },
+      {
+        "symbol": "ETHUSDT",
+        "lastPrice": "3500",
+        "fundingRate": "0.0001",
+        "openInterest": "900000",
+        "volume24h": "800000",
+        "turnover24h": "2800000000",
+        "bid1Price": "3499.95",
+        "ask1Price": "3500.00"
+      },
+      {
+        "symbol": "DOGEUSDT",
+        "lastPrice": "0.2",
+        "fundingRate": "0.0001",
+        "openInterest": "1",
+        "volume24h": "1",
+        "turnover24h": "1",
+        "bid1Price": "0.2",
+        "ask1Price": "0.2"
+      }
+    ]
+  }
+}

@@ -1,0 +1,561 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fortitude.app/schemas/strategy_spec.v1.json",
+  "title": "Fortitude strategy spec",
+  "description": "The structured form of a trader's perpetual-futures strategy. The assistant produces this; the read-back card renders exactly this; the backtester and the paper engine execute exactly this. The assistant never emits executable code.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "name",
+    "version",
+    "venue",
+    "universe",
+    "timeframe",
+    "direction",
+    "entry",
+    "exit",
+    "position",
+    "sizing",
+    "costs"
+  ],
+  "properties": {
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "description": "The trader's own name for the strategy."
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Increments on every edit. Nothing is ever overwritten."
+    },
+    "venue": {
+      "enum": ["OTHER", "DELTA", "MOCHA"],
+      "description": "A strategy runs on one venue: fees, funding schedule, contract specs and available symbols all differ between them."
+    },
+    "universe": { "$ref": "#/$defs/universe" },
+    "timeframe": { "$ref": "#/$defs/timeframe" },
+    "direction": {
+      "enum": ["long", "short"],
+      "description": "Required, not defaulted. Perps are symmetric, so which side the strategy takes is part of describing it, and defaulting to long would be a silent assumption about real risk."
+    },
+    "entry": {
+      "$ref": "#/$defs/conditionGroup",
+      "description": "When to open a position."
+    },
+    "exit": {
+      "$ref": "#/$defs/exitGroup",
+      "description": "When to close it. Evaluated on every bar while a position is open. Liquidation is always an implicit exit and need not be listed."
+    },
+    "position": { "$ref": "#/$defs/position" },
+    "sizing": { "$ref": "#/$defs/sizing" },
+    "costs": { "$ref": "#/$defs/costs" },
+    "assumptions": {
+      "type": "array",
+      "default": [],
+      "items": { "$ref": "#/$defs/assumption" },
+      "description": "Every gap the assistant filled on the trader's behalf. A spec with any unconfirmed assumption must not run - enforced by the validator, not by this schema."
+    },
+    "notes": {
+      "type": "string",
+      "maxLength": 2000,
+      "description": "Free text from the trader. Never interpreted by the engine."
+    }
+  },
+
+  "$defs": {
+    "timeframe": {
+      "enum": ["1m", "5m", "15m", "30m", "1h", "4h", "12h", "1d"],
+      "description": "Bar size the strategy is evaluated on. Perps trade continuously, so bars are anchored to the UTC epoch with no session breaks."
+    },
+
+    "universe": {
+      "description": "Which contracts the strategy watches. All must be perpetuals on the chosen venue.",
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "symbols"],
+          "properties": {
+            "type": { "const": "symbols" },
+            "symbols": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 100,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The venue's own symbol, e.g. \"BTCUSDT\" or \"B-XAU_USDT\"."
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "id"],
+          "properties": {
+            "type": { "const": "watchlist" },
+            "id": { "type": "string", "minLength": 1 }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "underlying_class"],
+          "properties": {
+            "type": { "const": "class" },
+            "underlying_class": {
+              "enum": ["CRYPTO", "COMMODITY", "INDEX", "FX"],
+              "description": "Every active perp of this kind on the venue. COMMODITY, INDEX and FX are the TradFi perps."
+            },
+            "top_by_volume": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "description": "Keep only the most traded, so an untradeable long tail is excluded."
+            }
+          }
+        }
+      ]
+    },
+
+    "operand": {
+      "description": "One side of a comparison.",
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["price"],
+          "properties": {
+            "price": {
+              "enum": ["open", "high", "low", "close", "mark", "index"],
+              "description": "\"mark\" is the venue's reference price, which is what liquidation is assessed on; \"index\" is the underlying spot index."
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["field"],
+          "properties": {
+            "field": {
+              "enum": ["volume", "turnover", "open_interest", "funding_rate", "basis"],
+              "description": "Perp-specific series. \"basis\" is mark minus index, the premium the perp trades at."
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["const"],
+          "properties": { "const": { "type": "number" } }
+        },
+        { "$ref": "#/$defs/indicatorOperand" }
+      ]
+    },
+
+    "indicatorOperand": {
+      "description": "An indicator value at the current bar. The engine computes these; the chart draws the engine's values as a custom study so the two cannot disagree.",
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["indicator", "period"],
+          "properties": {
+            "indicator": { "enum": ["sma", "ema"] },
+            "period": { "type": "integer", "minimum": 1, "maximum": 1000 },
+            "source": {
+              "enum": ["open", "high", "low", "close", "mark"],
+              "default": "close"
+            },
+            "multiplier": { "type": "number", "exclusiveMinimum": 0 }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["indicator", "period"],
+          "properties": {
+            "indicator": { "const": "sma_volume" },
+            "period": { "type": "integer", "minimum": 1, "maximum": 1000 },
+            "multiplier": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "default": 1,
+              "description": "\"Twice the usual volume\" is sma_volume period 20, multiplier 2."
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["indicator", "period"],
+          "properties": {
+            "indicator": { "const": "rsi" },
+            "period": { "type": "integer", "minimum": 2, "maximum": 1000 },
+            "source": { "enum": ["open", "high", "low", "close", "mark"], "default": "close" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["indicator", "output"],
+          "properties": {
+            "indicator": { "const": "macd" },
+            "fast": { "type": "integer", "minimum": 1, "default": 12 },
+            "slow": { "type": "integer", "minimum": 2, "default": 26 },
+            "signal": { "type": "integer", "minimum": 1, "default": 9 },
+            "output": { "enum": ["macd", "signal", "histogram"] },
+            "source": { "enum": ["open", "high", "low", "close", "mark"], "default": "close" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["indicator", "period", "band"],
+          "properties": {
+            "indicator": { "const": "bollinger" },
+            "period": { "type": "integer", "minimum": 2, "maximum": 1000 },
+            "std_dev": { "type": "number", "exclusiveMinimum": 0, "default": 2 },
+            "band": { "enum": ["upper", "middle", "lower"] },
+            "source": { "enum": ["open", "high", "low", "close", "mark"], "default": "close" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["indicator", "period"],
+          "properties": {
+            "indicator": { "const": "atr" },
+            "period": { "type": "integer", "minimum": 1, "maximum": 1000 },
+            "multiplier": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "Volatility-scaled stops are the usual way to size a perp stop, so ATR is first class."
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["indicator"],
+          "properties": {
+            "indicator": { "const": "vwap" },
+            "multiplier": { "type": "number", "exclusiveMinimum": 0 },
+            "anchor": {
+              "enum": ["utc_day"],
+              "default": "utc_day",
+              "description": "Perps have no exchange session, so VWAP anchors to the UTC day. The validator rejects it on 12h and 1d bars, where it would just restate the bar."
+            }
+          }
+        }
+      ]
+    },
+
+    "comparison": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["left", "op", "right"],
+      "properties": {
+        "left": { "$ref": "#/$defs/operand" },
+        "op": {
+          "enum": [">", ">=", "<", "<=", "==", "crosses_above", "crosses_below"],
+          "description": "A crossing compares this bar against the previous one, so it needs at least two bars of history."
+        },
+        "right": { "$ref": "#/$defs/operand" }
+      }
+    },
+
+    "conditionGroup": {
+      "description": "Conditions combined with all (AND) or any (OR). Groups nest.",
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["all"],
+          "properties": {
+            "all": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 20,
+              "items": { "$ref": "#/$defs/condition" }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["any"],
+          "properties": {
+            "any": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 20,
+              "items": { "$ref": "#/$defs/condition" }
+            }
+          }
+        }
+      ]
+    },
+
+    "condition": {
+      "oneOf": [{ "$ref": "#/$defs/comparison" }, { "$ref": "#/$defs/conditionGroup" }]
+    },
+
+    "exitGroup": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["any"],
+      "properties": {
+        "any": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "items": { "$ref": "#/$defs/exitCondition" },
+          "description": "Whichever triggers first closes the position. Liquidation is always implicit and closes it regardless."
+        }
+      }
+    },
+
+    "exitCondition": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["take_profit_pct"],
+          "properties": {
+            "take_profit_pct": { "type": "number", "exclusiveMinimum": 0, "maximum": 1000 }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["stop_loss_pct"],
+          "properties": {
+            "stop_loss_pct": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 100,
+              "description": "Percent of the entry price, not of margin. At 10x a 5% stop costs half the margin."
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["stop_loss_atr"],
+          "properties": {
+            "stop_loss_atr": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "Stop placed this many ATRs from entry, so it widens in volatile conditions."
+            },
+            "atr_period": { "type": "integer", "minimum": 1, "default": 14 }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["trailing_stop_pct"],
+          "properties": {
+            "trailing_stop_pct": { "type": "number", "exclusiveMinimum": 0, "maximum": 100 }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["max_holding_hours"],
+          "properties": {
+            "max_holding_hours": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 87600,
+              "description": "Hours, not days: perps run continuously and funding is charged by the hour-block, so a holding limit in days is the wrong unit."
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["max_holding_bars"],
+          "properties": {
+            "max_holding_bars": { "type": "integer", "minimum": 1, "maximum": 100000 }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["funding_exceeds_bps"],
+          "properties": {
+            "funding_exceeds_bps": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "Close when funding turns expensive against the position. Unique to perps, and often the difference between a profitable carry and a slow bleed."
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["rule"],
+          "properties": { "rule": { "$ref": "#/$defs/condition" } }
+        }
+      ]
+    },
+
+    "position": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["leverage", "margin_mode"],
+      "description": "Leverage is the single biggest determinant of whether this strategy survives, so it is required and shown on the read-back card.",
+      "properties": {
+        "leverage": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 200,
+          "description": "The validator also checks this against the contract's own maximum on the venue."
+        },
+        "margin_mode": {
+          "enum": ["isolated", "cross"],
+          "description": "Only \"isolated\" is modelled. Cross margin shares collateral across positions, which the engine does not simulate, so the validator rejects it rather than producing a backtest that cannot liquidate correctly."
+        }
+      }
+    },
+
+    "sizing": {
+      "description": "How much to open. Amounts are in the venue's margin currency, usually USDT.",
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "margin"],
+          "properties": {
+            "type": { "const": "fixed_margin" },
+            "margin": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "Margin committed per position. Notional is this times leverage."
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "notional"],
+          "properties": {
+            "type": { "const": "fixed_notional" },
+            "notional": { "type": "number", "exclusiveMinimum": 0 }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "percent"],
+          "properties": {
+            "type": { "const": "percent_of_equity" },
+            "percent": { "type": "number", "exclusiveMinimum": 0, "maximum": 100 }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "percent"],
+          "properties": {
+            "type": { "const": "risk_per_trade" },
+            "percent": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 100,
+              "description": "Size derived from the distance to the stop. The validator rejects this without a stop."
+            }
+          }
+        }
+      ]
+    },
+
+    "costs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["fees", "slippage_bps", "funding"],
+      "description": "Every real cost. On a perp, funding usually outweighs fees for anything held beyond a few hours.",
+      "properties": {
+        "fees": { "$ref": "#/$defs/fees" },
+        "slippage_bps": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000,
+          "description": "Basis points of adverse price movement assumed on every fill. 5 bps = 0.05%."
+        },
+        "funding": { "$ref": "#/$defs/funding" }
+      }
+    },
+
+    "fees": {
+      "oneOf": [
+        {
+          "const": "venue_default",
+          "description": "The venue's published maker and taker rates for the trader's tier. Preferred, so one change updates every strategy."
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["maker_bps", "taker_bps"],
+          "properties": {
+            "maker_bps": { "type": "number", "minimum": -10, "maximum": 100 },
+            "taker_bps": { "type": "number", "minimum": 0, "maximum": 100 }
+          }
+        }
+      ]
+    },
+
+    "funding": {
+      "description": "How funding is treated in a run.",
+      "oneOf": [
+        {
+          "const": "actual",
+          "description": "Use the venue's recorded funding rate at each settlement. The only honest setting for a backtest, and the default the assistant should offer."
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["fixed_rate_per_interval"],
+          "properties": {
+            "fixed_rate_per_interval": {
+              "type": "number",
+              "minimum": -0.05,
+              "maximum": 0.05,
+              "description": "A flat rate, for what-if runs. Positive means longs pay."
+            }
+          }
+        },
+        {
+          "const": "ignore",
+          "description": "Charge no funding at all. Deliberately spelled out rather than left as an omission: any result produced this way overstates a held position's return and the results card must say so in those words."
+        }
+      ]
+    },
+
+    "assumption": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["field", "text", "confirmed"],
+      "properties": {
+        "field": {
+          "type": "string",
+          "description": "Dotted path into this spec, e.g. entry.all[1].right - so the card can highlight the exact line."
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Plain words, as shown on the card."
+        },
+        "confirmed": {
+          "type": "boolean",
+          "description": "False until the trader accepts or changes it. No run may start while any assumption is false."
+        }
+      }
+    }
+  }
+}

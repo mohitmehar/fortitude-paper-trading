@@ -1,0 +1,26 @@
+{
+ "success": true,
+ "result": {
+  "symbol": "XAUTUSD",
+  "product_id": 9000,
+  "contract_type": "perpetual_futures",
+  "contract_value": "0.001",
+  "tick_size": "0.01",
+  "mark_price": "3963.57737542",
+  "spot_price": "3959.614",
+  "close": 3963.58,
+  "open": 4003.21,
+  "high": 4042.85,
+  "low": 3923.94,
+  "quotes": {
+   "best_bid": "3963.57",
+   "best_ask": "3963.59",
+   "bid_size": "2939",
+   "ask_size": "553"
+  },
+  "funding_rate": "0.005",
+  "volume": 10263.247,
+  "time": "2026-11-02T04:00:00.000000Z",
+  "timestamp": 1793642400000000
+ }
+}

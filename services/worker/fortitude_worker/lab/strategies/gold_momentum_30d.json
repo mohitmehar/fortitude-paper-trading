@@ -1,0 +1,36 @@
+{
+  "name": "Gold 30-day momentum, both ways",
+  "version": 1,
+  "instrument": "GOLD",
+  "timeframe": "1d",
+  "source": {
+    "idea": "Time-series momentum: be long gold after it rises 2% or more over 30 days and short after it falls 2% or more, and leave when the 30-day move turns.",
+    "url": "https://en.wikipedia.org/wiki/Momentum_investing"
+  },
+  "cases": [
+    {
+      "id": "up",
+      "label": "Long after gold rises 2% or more over 30 days",
+      "direction": "long",
+      "entry": {
+        "all_of": [{ "type": "price_change", "window_hours": 720, "op": ">=", "pct": "2" }]
+      },
+      "signal_exit": {
+        "all_of": [{ "type": "price_change", "window_hours": 720, "op": "<=", "pct": "0" }]
+      },
+      "stop": { "pct_from_entry": "4" }
+    },
+    {
+      "id": "down",
+      "label": "Short after gold falls 2% or more over 30 days",
+      "direction": "short",
+      "entry": {
+        "all_of": [{ "type": "price_change", "window_hours": 720, "op": "<=", "pct": "-2" }]
+      },
+      "signal_exit": {
+        "all_of": [{ "type": "price_change", "window_hours": 720, "op": ">=", "pct": "0" }]
+      },
+      "stop": { "pct_from_entry": "4" }
+    }
+  ]
+}

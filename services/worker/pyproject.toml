@@ -1,0 +1,22 @@
+[project]
+name = "fortitude-worker"
+version = "0.1.0"
+description = "Postgres job queue consumer and scheduler. Also runs as the notifier, on the notify queue."
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "fortitude-core",
+    "fortitude-api",
+    "fortitude-engine",
+    "fortitude-indicators",
+    "jsonschema>=4.23",
+    "pydantic>=2.9",
+    "httpx>=0.27",
+    "pywebpush>=2.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["fortitude_worker"]

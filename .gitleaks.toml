@@ -1,0 +1,113 @@
+# R9: no secret ever reaches git.
+#
+# gitleaks runs as a pre-commit hook and in CI (diff on a PR, full history on
+# main). The rules below extend the default set with the shapes this project
+# actually handles.
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "delta-api-key"
+description = "Delta Exchange API key or secret"
+# Delta keys are long alphanumeric runs. Anchored on an assignment to a name
+# that says what it is, so prose about keys does not trip it.
+regex = '''(?i)(delta[_-]?(?:testnet[_-]?)?api[_-]?(?:key|secret))\s*[:=]\s*['"]?([a-zA-Z0-9]{24,})['"]?'''
+secretGroup = 2
+keywords = ["delta_api", "delta-api", "delta_testnet_api", "DELTA_API", "DELTA_TESTNET_API"]
+
+[[rules]]
+id = "otp-pepper"
+description = "The HMAC pepper for one-time codes and invites"
+regex = '''(?i)(otp[_-]?pepper)\s*[:=]\s*['"]?([A-Za-z0-9+/=]{20,})['"]?'''
+secretGroup = 2
+keywords = ["otp_pepper", "OTP_PEPPER"]
+
+[[rules]]
+id = "vapid-private-key"
+description = "Web push VAPID private key"
+regex = '''(?i)(vapid[_-]?private[_-]?key)\s*[:=]\s*['"]?([A-Za-z0-9_\-]{40,})['"]?'''
+secretGroup = 2
+keywords = ["vapid_private", "VAPID_PRIVATE"]
+
+[[rules]]
+id = "local-kms-master-key"
+description = "The dev KMS master key"
+regex = '''(?i)(local[_-]?kms[_-]?master[_-]?key[_-]?b64)\s*[:=]\s*['"]?([A-Za-z0-9+/=]{40,})['"]?'''
+secretGroup = 2
+keywords = ["local_kms_master", "LOCAL_KMS_MASTER"]
+
+[[rules]]
+id = "postgres-url-with-password"
+description = "A Postgres URL carrying a password"
+# No negative lookahead: gitleaks compiles with RE2, which has none. So this
+# matches any password in a Postgres URL and the allowlist below excuses the
+# dev ones, which is what an allowlist is for.
+regex = '''postgresql(?:\+\w+)?://[^:\s/]+:([^@\s]{6,})@'''
+secretGroup = 1
+keywords = ["postgresql://", "postgresql+psycopg://"]
+
+[allowlist]
+description = "Placeholders, fixtures and prose that are meant to look like secrets"
+paths = [
+  # Not ours and not committed: installed packages and build output. Excluded so
+  # that `gitleaks dir .` is usable locally; the CI scan reads git history and
+  # never sees these anyway.
+  '''^\.venv/''',
+  '''(^|/)node_modules/''',
+  '''(^|/)\.next/''',
+  '''(^|/)\.turbo/''',
+  '''(^|/)__pycache__/''',
+  # The committed template. Every value in it is empty or a named placeholder.
+  '''^\.env\.example$''',
+  '''^pnpm-lock\.yaml$''',
+  '''^uv\.lock$''',
+]
+# These match the *captured secret*, which is what gitleaks compares an
+# allowlist regex against by default - not the whole line. So each one is the
+# password or token itself, anchored.
+regexes = [
+  # The dev passwords in .env.example, docker-compose.yml and db/init are
+  # deliberate and reach nothing but a localhost instance holding test data.
+  '''dev_(?:migrator|app|admin|system|agent|signer|postgres)_pw''',
+  # The same, built by an f-string in test_config_refuses_unsafe.py.
+  '''dev_\{role\}_pw''',
+  # And the same again in the services' Postgres conftests, which build a URL
+  # from a lookup: postgresql://{role}:{PASSWORDS[role]}@host. gitleaks sees the
+  # literal scheme and treats the placeholder as the password. The captured
+  # "secret" is the placeholder itself, so this excuses the template and nothing
+  # else - a real password in that position would still be caught.
+  '''\{PASSWORDS\[role\]\}''',
+  # CI's throwaway Postgres service container, which lives for one job.
+  '''^postgres$''',
+  # Named placeholders, which is what a template is made of.
+  '''change-me-32-bytes-base64''',
+  '''dev-only-pepper-not-a-real-secret''',
+  '''dev-pepper-at-least-32-bytes-base64''',
+  '''set-current-(?:large|small)-claude-model-id''',
+  '''your-project-ref''',
+  '''placeholder-anon-key-for-ci-build-only''',
+  # The fixtures in test_log_redaction.py exist to be redacted. They are built
+  # to look real, and none of them is.
+  '''aBcDeF1234567890aBcDeF1234567890aBcD''',
+  '''9f8e7d6c5b4a39281706f5e4d3c2b1a09f8e7d6c5b4a39281706f5e4d3c2b1a0''',
+  '''s3ssi0nA+''',
+  '''Y2hhbmdlLW1lLTMyLWJ5dGVzLWJhc2U2NC1wZXBwZXItdmFsdWU=''',
+  '''eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9''',
+  # The same shape again in test_audit_payload_numbers.py, whose job is to prove
+  # the audit writer still refuses a key-shaped string. The constant is 40 hex
+  # characters in mixed case precisely so that it is NOT a git sha and must be
+  # refused; its own comment says "shaped like a real key, and not one". Excusing
+  # the literal keeps the test honest - a real key in that file would still fail.
+  '''^0F1e2d3c4b5a69788796a5b4c3d2e1f0a9b8c7d6$''',
+  # The deployment runbooks print Postgres URLs for the owner to copy, with the
+  # password left as an angle-bracket placeholder: <ADMIN-PASSWORD>,
+  # <PASTE-HERE-PW-APP>. The postgres-url rule has no negative lookahead (RE2),
+  # so it matches whatever sits in the password position - here, the instruction
+  # to put one there. Anchored, and upper case only, so a real password in that
+  # position is still caught.
+  '''^<[A-Z][A-Z0-9-]*>$''',
+  # And the literal word, from shell error messages that quote the URL's SHAPE:
+  # "...is not in the form postgresql://user:password@host...".
+  '''^password$''',
+]

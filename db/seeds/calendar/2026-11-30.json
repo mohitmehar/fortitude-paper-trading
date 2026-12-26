@@ -1,0 +1,82 @@
+{
+  "comment": "US events from 30 Nov to 13 Dec 2026. Times are UTC; US Eastern is UTC-5 for the whole window. Left out because no primary source confirmed them: weekly jobless claims (DOL calendar unreadable), RBI policy decision (MPC meets 2-4 Dec per RBI, but the announcement day and time are not published on the pages read), OPEC+ (next meeting is 29 Nov, before the window; no December meeting announced). No Nvidia, Tesla or Apple results fall in the window.",
+  "checked_on": "2026-11-25",
+  "events": [
+    {
+      "kind": "EIA",
+      "title": "US oil stockpiles",
+      "instruments": [
+        "OILUSD"
+      ],
+      "starts_at": "2026-12-02T15:30:00Z",
+      "importance": "medium",
+      "source_url": "https://www.eia.gov/petroleum/supply/weekly/schedule.php",
+      "source_note": "EIA Weekly Petroleum Status Report schedule: standard release Wednesday 10:30 a.m. ET; page lists no December 2026 exception. Checked 25 Nov 2026."
+    },
+    {
+      "kind": "JOBS",
+      "title": "US jobs report",
+      "instruments": [
+        "XAUTUSD",
+        "SLVONUSD",
+        "OILUSD",
+        "QQQBUSD",
+        "SPYBUSD",
+        "NVDABUSD",
+        "TSLABUSD",
+        "AAPLBUSD"
+      ],
+      "starts_at": "2026-12-04T13:30:00Z",
+      "importance": "high",
+      "source_url": "https://www.bls.gov/schedule/2026/home.htm",
+      "source_note": "BLS 2026 release schedule: Employment Situation for November 2026, Fri 4 Dec, 8:30 AM ET. Checked 25 Nov 2026."
+    },
+    {
+      "kind": "EIA",
+      "title": "US oil stockpiles",
+      "instruments": [
+        "OILUSD"
+      ],
+      "starts_at": "2026-12-09T15:30:00Z",
+      "importance": "medium",
+      "source_url": "https://www.eia.gov/petroleum/supply/weekly/schedule.php",
+      "source_note": "EIA Weekly Petroleum Status Report schedule: standard release Wednesday 10:30 a.m. ET; page lists no December 2026 exception. Checked 25 Nov 2026."
+    },
+    {
+      "kind": "FOMC",
+      "title": "US rate decision",
+      "instruments": [
+        "XAUTUSD",
+        "SLVONUSD",
+        "OILUSD",
+        "QQQBUSD",
+        "SPYBUSD",
+        "NVDABUSD",
+        "TSLABUSD",
+        "AAPLBUSD"
+      ],
+      "starts_at": "2026-12-09T19:00:00Z",
+      "importance": "high",
+      "source_url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+      "source_note": "Federal Reserve FOMC calendar: Dec 8-9 2026 meeting, with projections. Statement time 2:00 p.m. ET is the usual time, not printed on the calendar page."
+    },
+    {
+      "kind": "CPI",
+      "title": "US inflation figures",
+      "instruments": [
+        "XAUTUSD",
+        "SLVONUSD",
+        "OILUSD",
+        "QQQBUSD",
+        "SPYBUSD",
+        "NVDABUSD",
+        "TSLABUSD",
+        "AAPLBUSD"
+      ],
+      "starts_at": "2026-12-10T13:30:00Z",
+      "importance": "high",
+      "source_url": "https://www.bls.gov/schedule/2026/home.htm",
+      "source_note": "BLS 2026 release schedule: Consumer Price Index for November 2026, Thu 10 Dec, 8:30 AM ET. Checked 25 Nov 2026."
+    }
+  ]
+}

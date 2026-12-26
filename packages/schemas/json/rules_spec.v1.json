@@ -1,0 +1,192 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fortitude.app/schemas/rules_spec.v1.json",
+  "title": "Fortitude rules spec",
+  "description": "A strategy written in Fortitude's own rule vocabulary (Module 8 grammar, the subset the backtester runs: daily, hourly and 15-minute bars): cases of AND-joined conditions with a required stop. Every number that touches money is a decimal string, never a JSON number. Written by a person; the assistant never emits code. Sits beside strategy_spec.v1, which still describes the pre-pivot perps vocabulary.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["name", "version", "instrument", "timeframe", "cases"],
+  "properties": {
+    "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+    "version": { "type": "integer", "minimum": 1 },
+    "instrument": {
+      "type": "string",
+      "minLength": 1,
+      "description": "One instrument per strategy, by Fortitude's internal key (for example GOLD, NASDAQ100, SP500)."
+    },
+    "timeframe": {
+      "enum": ["1d", "1h", "15m"],
+      "description": "The bar the rules read. Daily by default. Anything with a clock, a session, or a window under a day needs 1h or 15m; the engine refuses a mismatch rather than guess."
+    },
+    "cases": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 5,
+      "items": { "$ref": "#/$defs/rules_case" }
+    },
+    "source": { "$ref": "#/$defs/rules_source" }
+  },
+  "$defs": {
+    "rules_decimal": {
+      "type": "string",
+      "pattern": "^-?[0-9]+(\\.[0-9]+)?$"
+    },
+    "rules_source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["idea", "url"],
+      "description": "Shown on the card as 'Replicates: ...'. An idea and a link, never code.",
+      "properties": {
+        "idea": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "url": { "type": "string", "pattern": "^https://" }
+      }
+    },
+    "rules_case": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "direction", "entry", "stop"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,30}$" },
+        "label": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "direction": { "enum": ["long", "short"] },
+        "entry": { "$ref": "#/$defs/rules_condition_list" },
+        "stop": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["pct_from_entry"],
+          "properties": { "pct_from_entry": { "$ref": "#/$defs/rules_decimal" } }
+        },
+        "target": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["pct_from_entry"],
+          "properties": { "pct_from_entry": { "$ref": "#/$defs/rules_decimal" } }
+        },
+        "time_exit": {
+          "type": "object",
+          "additionalProperties": false,
+          "minProperties": 1,
+          "maxProperties": 1,
+          "properties": {
+            "after_days": { "type": "integer", "minimum": 1, "maximum": 30 },
+            "after_hours": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 720,
+              "description": "Whole hours held; needs an intraday timeframe."
+            }
+          }
+        },
+        "signal_exit": { "$ref": "#/$defs/rules_condition_list" }
+      }
+    },
+    "rules_condition_list": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["all_of"],
+      "properties": {
+        "all_of": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 3,
+          "items": { "$ref": "#/$defs/rules_condition" }
+        }
+      }
+    },
+    "rules_condition": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "window_hours", "op", "pct"],
+          "properties": {
+            "type": { "const": "price_change" },
+            "window_hours": { "type": "integer", "minimum": 1, "maximum": 720 },
+            "op": { "enum": ["<=", ">="] },
+            "pct": { "$ref": "#/$defs/rules_decimal" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "kind", "period", "op"],
+          "properties": {
+            "type": { "const": "ma" },
+            "kind": { "enum": ["sma", "ema"] },
+            "period": { "type": "integer", "minimum": 2, "maximum": 200 },
+            "op": { "enum": ["above", "below", "crosses_above", "crosses_below"] }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "period", "op", "level"],
+          "properties": {
+            "type": { "const": "rsi" },
+            "period": { "type": "integer", "minimum": 2, "maximum": 50 },
+            "op": { "enum": ["<", ">", "crosses_above", "crosses_below"] },
+            "level": { "type": "integer", "minimum": 1, "maximum": 99 }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "days", "op"],
+          "properties": {
+            "type": { "const": "range_break" },
+            "days": { "type": "integer", "minimum": 2, "maximum": 100 },
+            "op": { "enum": ["breaks_high", "breaks_low"] }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "op", "time", "tz"],
+          "description": "The clock at the moment a bar closes (when the decision is made). 'at' is that exact moment, which must be a bar boundary; 'after' is at or past it, 'before' is earlier than it. Intraday timeframes only.",
+          "properties": {
+            "type": { "const": "time_of_day" },
+            "op": { "enum": ["at", "after", "before"] },
+            "time": { "type": "string", "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$" },
+            "tz": { "enum": ["UTC", "Asia/Kolkata", "America/New_York"] }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "days", "tz"],
+          "description": "The weekday of the moment a bar closes, which is the day the next bar (and so the fill) begins on.",
+          "properties": {
+            "type": { "const": "weekday" },
+            "days": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": { "enum": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] }
+            },
+            "tz": { "enum": ["UTC", "Asia/Kolkata", "America/New_York"] }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "state"],
+          "description": "The US cash session, on New York's clock and the exchange calendar, whatever the instrument: a tokenised stock trades all night but its underlying does not. 'opens' and 'closes' are the exact moment (a bar boundary); 'is_open' and 'is_shut' describe the moment the next bar begins. Intraday timeframes only, and 15m for 'opens' (09:30 is not an hour boundary).",
+          "properties": {
+            "type": { "const": "us_session" },
+            "state": { "enum": ["opens", "closes", "is_open", "is_shut"] }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "op", "price"],
+          "properties": {
+            "type": { "const": "price_level" },
+            "op": { "enum": ["crosses_above", "crosses_below"] },
+            "price": { "$ref": "#/$defs/rules_decimal" }
+          }
+        }
+      ]
+    }
+  }
+}

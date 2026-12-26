@@ -1,0 +1,31 @@
+{
+  "name": "fortitude",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Fortitude - trade gold, silver, oil and US-stock perps on Delta Exchange India, sized from the rupees you are willing to lose.",
+  "packageManager": "pnpm@12.16.1",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "turbo run dev --filter=@fortitude/web",
+    "build": "turbo run build",
+    "lint": "eslint && turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "vitest run",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "e2e": "pnpm --filter @fortitude/web exec playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1",
+    "eslint": "^9",
+    "json-schema-to-typescript": "^15",
+    "prettier": "^3.4.2",
+    "prettier-plugin-tailwindcss": "^0.6.11",
+    "turbo": "^2",
+    "typescript": "^5.7.3",
+    "typescript-eslint": "^8",
+    "vitest": "^5.0.5"
+  }
+}

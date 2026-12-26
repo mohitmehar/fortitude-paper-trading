@@ -1,0 +1,14 @@
+{
+  "success": true,
+  "result": {
+    "symbol": "XAUTUSD",
+    "timestamp": 1794052800000000,
+    "mark_price": "4120.00",
+    "spot_price": "4119.60",
+    "close": "4120.50",
+    "quotes": {
+      "best_bid": "4119.80",
+      "best_ask": "4120.20"
+    }
+  }
+}

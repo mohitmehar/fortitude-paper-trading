@@ -1,0 +1,18 @@
+{
+  "success": true,
+  "result": {
+    "symbol": "XAUTUSD",
+    "timestamp": 1794052800000000,
+    "sequence_no": 884412,
+    "buy": [
+      { "price": "4119.80", "size": "12" },
+      { "price": "4119.30", "size": "40" },
+      { "price": "4118.80", "size": "55" }
+    ],
+    "sell": [
+      { "price": "4120.20", "size": "9" },
+      { "price": "4120.70", "size": "31" },
+      { "price": "4121.20", "size": "48" }
+    ]
+  }
+}

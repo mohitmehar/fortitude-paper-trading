@@ -1,0 +1,199 @@
+# Fortitude - uv workspace root.
+#
+# The root is not a package. It holds the workspace member list and the tool
+# configuration every member shares, so ruff, mypy and pytest behave the same
+# whether they run from here or from a service directory.
+
+[project]
+name = "fortitude"
+version = "0.1.0"
+description = "Fortitude - perps on Delta Exchange India, sized from the rupees you are willing to lose."
+requires-python = ">=3.12,<3.13"
+dependencies = []
+
+[dependency-groups]
+# Installed into the workspace venv by `uv sync`, not shipped with any service.
+dev = [
+    "pytest>=8.3",
+    "pytest-asyncio>=0.24",
+    "pytest-cov>=6.0",
+    "mypy>=1.13",
+    "ruff>=0.7",
+    "import-linter>=2.1",
+    "httpx>=0.27",
+    # pglast is deliberately absent: GPL-3.0-or-later, which R17 forbids even as
+    # a dependency. docs/adr/0003-pglast-licence.md says what replaced it.
+    "pip-audit>=2.7",
+    "pip-licenses>=5.0",
+    "datamodel-code-generator>=0.26",
+]
+
+# Alembic is not a dev tool: `make migrate` runs on the box as part of a deploy,
+# so it needs a group a production install can ask for without dragging pytest
+# and mypy along. `uv sync --group migrations` is that install.
+migrations = [
+    "alembic>=1.14",
+    "sqlalchemy>=2.0",
+    "psycopg[binary]>=3.2",
+]
+
+[tool.uv.workspace]
+members = [
+    "packages/core-py",
+    "packages/indicators-py",
+    "packages/rules-py",
+    "packages/schemas/py",
+    "services/api",
+    "services/engine",
+    "services/agent",
+    "services/worker",
+]
+
+[tool.uv.sources]
+fortitude-core = { workspace = true }
+fortitude-indicators = { workspace = true }
+fortitude-rules = { workspace = true }
+fortitude-schemas = { workspace = true }
+fortitude-api = { workspace = true }
+fortitude-engine = { workspace = true }
+fortitude-agent = { workspace = true }
+fortitude-worker = { workspace = true }
+
+# The workspace venv carries every member, so one `uv run pytest` covers the lot.
+[tool.uv]
+default-groups = ["dev", "migrations"]
+
+# ---------------------------------------------------------------------------
+# ruff
+# ---------------------------------------------------------------------------
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = [
+    "archive",
+    "packages/schemas/py/fortitude_schemas/generated",
+    # ruff formats Python code blocks inside Markdown. The source documents under
+    # docs/ (PRD, DECISIONS, specs/, reference/) are verbatim exports, and their
+    # provenance headers say to re-export rather than edit; reformatting their
+    # snippets would make the committed copy drift from the doc it came from.
+    "*.md",
+]
+
+[tool.ruff.lint]
+# DTZ (flake8-datetimez) is here for R11: it rejects `datetime.now()` and a
+# naive `datetime(...)`, which is exactly the mistake that puts a loss in the
+# wrong trading day. The tests that build a naive datetime on purpose carry a
+# noqa.
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF", "ASYNC", "S", "T20", "DTZ"]
+ignore = [
+    # assert is how pytest expresses itself; the per-file ignore below is not
+    # enough because helpers outside test_*.py assert too.
+    "S101",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**" = ["S105", "S106", "S311"]
+"db/tests/**" = ["S105", "S106"]
+"evals/**" = ["T20"]
+"scripts/**" = ["T20"]
+
+# R10: no float in the money path. `float(` and float literals are banned where
+# rupees and contract maths live; ruff's flake8-forbidden-api equivalent is a
+# custom check in scripts/check_no_float_money.py, wired into `make check`.
+
+[tool.ruff.lint.isort]
+known-first-party = [
+    "fortitude_core",
+    "fortitude_indicators",
+    "fortitude_rules",
+    "fortitude_schemas",
+    "fortitude_api",
+    "fortitude_engine",
+    "fortitude_agent",
+    "fortitude_worker",
+]
+
+# ---------------------------------------------------------------------------
+# mypy
+# ---------------------------------------------------------------------------
+[tool.mypy]
+python_version = "3.12"
+strict = true
+warn_unreachable = true
+exclude = [
+    '^archive/',
+    'generated/',
+    # The revisions are three lines of Python around a SQL file each. What has
+    # to be right about them is the SQL and the order, and `test_migrations.py`
+    # proves both by applying them to a real Postgres - which mypy cannot do.
+    '^db/migrations/versions/',
+    # Consistent with the service test suites, which are not type-checked
+    # either: mypy's `packages` list covers the shipped code.
+    '^db/tests/',
+]
+mypy_path = [
+    ".",
+    "packages/core-py",
+    "packages/indicators-py",
+    "packages/rules-py",
+    "packages/schemas/py",
+    "services/api",
+    "services/engine",
+    "services/agent",
+    "services/worker",
+]
+packages = [
+    "db",
+    "fortitude_core",
+    "fortitude_indicators",
+    "fortitude_rules",
+    "fortitude_schemas",
+    "fortitude_api",
+    "fortitude_engine",
+    "fortitude_agent",
+    "fortitude_worker",
+]
+
+[[tool.mypy.overrides]]
+# Third-party packages without usable stubs. Narrow on purpose: each entry is a
+# library we chose, not a blanket escape.
+module = ["pandas.*", "numpy.*", "jsonschema.*", "pywebpush.*", "aiolimiter.*"]
+ignore_missing_imports = true
+
+# ---------------------------------------------------------------------------
+# pytest
+# ---------------------------------------------------------------------------
+[tool.pytest.ini_options]
+testpaths = [
+    "packages/core-py/tests",
+    "packages/indicators-py/tests",
+    "packages/rules-py/tests",
+    "packages/schemas/tests",
+    "services/api/tests",
+    "services/engine/tests",
+    "services/agent/tests",
+    "services/worker/tests",
+    "db/tests",
+    "tests",
+]
+# importlib import mode: every service has a `tests` directory, and under
+# pytest's older prepend mode they would all claim the module name `tests` and
+# collide. importlib derives a unique name from the path instead.
+addopts = "-q --strict-markers --strict-config --import-mode=importlib"
+pythonpath = ["."]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+markers = [
+    "testnet: hits Delta's testnet over the network; needs DELTA_TESTNET_* and a whitelisted IP. Run with `make test-testnet`.",
+    "db: needs a migrated Postgres 17. Run with `make test-db`.",
+    "network: reaches a real venue over the internet. Never run in CI; run with 'pytest -m network' from a machine that can reach it.",
+]
+
+[tool.coverage.run]
+branch = true
+source = ["packages/core-py", "services"]
+omit = ["*/tests/*", "*/generated/*"]
+
+[tool.coverage.report]
+# Handover 8.3: a floor on the money path only, not a vanity number.
+exclude_also = ["if TYPE_CHECKING:", "raise NotImplementedError"]

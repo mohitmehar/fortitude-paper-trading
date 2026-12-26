@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fortitude.app/schemas/kisa_answer.v1.json",
+  "title": "Kisa answer",
+  "description": "What POST /v1/kisa/ask returns. Every sentence was assembled by code: fixed wording for a decline or an abstention, or the model's plain words with each figure substituted from a code-computed fact. Every figure in a sentence appears in one of the cited facts. Kisa reads only: nothing here places, changes or closes anything.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["status", "reason", "sentences", "facts", "links", "tools_used", "note", "asked_at"],
+  "properties": {
+    "status": { "enum": ["answered", "declined", "abstained"] },
+    "reason": {
+      "enum": [
+        "",
+        "tip_request",
+        "action_request",
+        "empty",
+        "too_long",
+        "cost_cap",
+        "model_unavailable",
+        "invalid_reply",
+        "no_facts"
+      ],
+      "description": "Why it was declined or abstained; empty when answered."
+    },
+    "sentences": {
+      "type": "array",
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["text", "facts"],
+        "properties": {
+          "text": { "type": "string", "minLength": 1, "maxLength": 600 },
+          "facts": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "facts": {
+      "type": "array",
+      "description": "The code-computed facts the sentences cite, so a screen can show where each figure came from.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "tool", "label", "value"],
+        "properties": {
+          "id": { "type": "string" },
+          "tool": { "type": "string" },
+          "label": { "type": "string" },
+          "value": { "type": "string" },
+          "href": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "links": {
+      "type": "array",
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["href", "label"],
+        "properties": {
+          "href": { "type": "string", "pattern": "^/[A-Za-z0-9/_-]*$" },
+          "label": { "type": "string" }
+        }
+      }
+    },
+    "tools_used": { "type": "array", "items": { "type": "string" } },
+    "note": { "type": "string" },
+    "asked_at": { "type": "string" }
+  }
+}

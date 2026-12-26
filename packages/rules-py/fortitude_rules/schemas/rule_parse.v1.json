@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fortitude.app/schemas/rule_parse.v1.json",
+  "title": "Rule parse (model reply)",
+  "description": "What the model may return when it turns a trader's words into rules. It is a proposal: code checks every condition against rules_spec.v1, checks every 'stated' claim against his own words, and computes every number that was not stated. A reply that fails this schema is never shown.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["strategy_name", "question", "cases", "unsupported"],
+  "properties": {
+    "strategy_name": { "type": "string", "maxLength": 120 },
+    "question": {
+      "enum": ["instrument", "direction", null],
+      "description": "Set only when the instrument or direction is missing and cannot be defaulted. Code writes the actual question."
+    },
+    "cases": {
+      "type": "array",
+      "maxItems": 8,
+      "items": { "$ref": "#/$defs/parsed_case" }
+    },
+    "unsupported": {
+      "type": "array",
+      "maxItems": 12,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["reason", "quote", "nearest"],
+        "properties": {
+          "reason": {
+            "enum": [
+              "INDICATOR_NOT_SUPPORTED",
+              "TOO_MANY_CONDITIONS",
+              "WINDOW_TOO_SHORT",
+              "NEWS_OR_VIEW",
+              "INSTRUMENT_NOT_AVAILABLE",
+              "NEEDS_FUTURE_OR_OUTSIDE_DATA",
+              "TIP_REQUEST",
+              "NO_STOP_POSSIBLE",
+              "TIME_OR_SESSION_NOT_YET",
+              "TOO_MANY_CASES",
+              "ONE_INSTRUMENT_ONLY",
+              "VALUE_OUT_OF_RANGE",
+              "OFF_TOPIC",
+              "LINK_OR_IMAGE",
+              "TRAILING_STOP_NOT_YET",
+              "LEVERAGE_NOT_A_RULE"
+            ]
+          },
+          "quote": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "The words of his that this refers to, copied exactly."
+          },
+          "nearest": {
+            "anyOf": [{ "$ref": "#/$defs/parsed_case" }, { "type": "null" }],
+            "description": "The closest rule that stays inside the vocabulary. Code validates it; if it fails, only the message shows."
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "decimal_or_null": { "type": ["string", "null"], "pattern": "^-?[0-9]+([.][0-9]+)?$" },
+    "condition": {
+      "type": "object",
+      "required": ["type"],
+      "description": "One condition in rules_spec.v1 shape. Code checks it against that schema.",
+      "properties": { "type": { "type": "string" } }
+    },
+    "parsed_case": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "label",
+        "instrument",
+        "direction",
+        "entry",
+        "stop_pct",
+        "target_pct",
+        "time_exit_days",
+        "signal_exit",
+        "risk_rupees",
+        "risk_pct_budget",
+        "assumed"
+      ],
+      "properties": {
+        "label": { "type": "string", "maxLength": 120 },
+        "instrument": { "type": ["string", "null"] },
+        "direction": { "enum": ["long", "short", null] },
+        "entry": { "type": "array", "maxItems": 8, "items": { "$ref": "#/$defs/condition" } },
+        "stop_pct": { "$ref": "#/$defs/decimal_or_null" },
+        "target_pct": { "$ref": "#/$defs/decimal_or_null" },
+        "time_exit_days": { "type": ["integer", "null"] },
+        "time_exit_hours": {
+          "type": ["integer", "null"],
+          "description": "A hold in whole hours. Optional; give time_exit_days or this, never both."
+        },
+        "signal_exit": {
+          "anyOf": [
+            { "type": "array", "maxItems": 8, "items": { "$ref": "#/$defs/condition" } },
+            { "type": "null" }
+          ]
+        },
+        "risk_rupees": { "type": ["integer", "null"] },
+        "risk_pct_budget": { "$ref": "#/$defs/decimal_or_null" },
+        "assumed": {
+          "type": "array",
+          "items": { "type": "string", "maxLength": 40 },
+          "description": "Paths of values the trader did NOT say: stop, target, time_exit, risk, entry.0.level, signal_exit.1.period ..."
+        }
+      }
+    }
+  }
+}

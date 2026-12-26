@@ -1,0 +1,28 @@
+{
+  "name": "Apple pullback in an uptrend, hourly",
+  "version": 1,
+  "instrument": "APPLE",
+  "timeframe": "1h",
+  "source": {
+    "idea": "Pullback in a trend: buy when the 14-hour RSI dips below 40 while the price is above its 200-hour average, sell on the bounce or after three days.",
+    "url": "https://en.wikipedia.org/wiki/Relative_strength_index"
+  },
+  "cases": [
+    {
+      "id": "pullback",
+      "label": "Long when Apple dips in an uptrend, out on the bounce",
+      "direction": "long",
+      "entry": {
+        "all_of": [
+          { "type": "ma", "kind": "sma", "period": 200, "op": "above" },
+          { "type": "rsi", "period": 14, "op": "crosses_below", "level": 40 }
+        ]
+      },
+      "signal_exit": {
+        "all_of": [{ "type": "rsi", "period": 14, "op": ">", "level": 65 }]
+      },
+      "time_exit": { "after_hours": 72 },
+      "stop": { "pct_from_entry": "2" }
+    }
+  ]
+}

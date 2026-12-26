@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fortitude.app/schemas/kisa_topic.v1.json",
+  "title": "Kisa topic",
+  "description": "What the model may return when code could not tell what a question to Kisa is about: one topic and one market, each from a fixed list. Code maps the topic to read-only tools. A reply that fails this schema is ignored (rule 4).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["topic", "market"],
+  "properties": {
+    "topic": {
+      "enum": [
+        "price",
+        "move",
+        "market_update",
+        "my_account",
+        "my_positions",
+        "my_results",
+        "my_orders",
+        "my_limits",
+        "calendar",
+        "market_hours",
+        "news",
+        "how_the_app_works",
+        "advice",
+        "action",
+        "other"
+      ]
+    },
+    "market": {
+      "enum": ["gold", "silver", "oil", "nasdaq 100", "s&p 500", "nvidia", "tesla", "apple", "none"]
+    }
+  }
+}

@@ -1,0 +1,14 @@
+[
+  {
+    "symbol": "BTCUSDT",
+    "volume": "250000.500",
+    "quoteVolume": "25000000000.00",
+    "closeTime": 1762500000000
+  },
+  {
+    "symbol": "ETHUSDT",
+    "volume": "2000000.000",
+    "quoteVolume": "7000000000.00",
+    "closeTime": 1762500000000
+  }
+]

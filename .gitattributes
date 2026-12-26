@@ -1,0 +1,16 @@
+# Normalise line endings to LF everywhere.
+#
+# Without this, Windows checkouts get CRLF, Linux CI gets LF, and Prettier's
+# format check disagrees with itself depending on who ran it.
+* text=auto eol=lf
+
+# Binary files must never be converted.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.pdf binary

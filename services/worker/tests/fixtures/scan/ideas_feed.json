@@ -1,0 +1,27 @@
+{
+  "data": {
+    "strategies": [
+      {
+        "name": "Trend rider",
+        "blurb": "Buys breakouts above a 20-day high and exits under a moving average.",
+        "link": "https://example-marketplace.test/s/1"
+      },
+      {
+        "name": "Grid bot",
+        "blurb": "def run(self): self.api_key = 'x'; submit_order(buy)",
+        "link": "https://example-marketplace.test/s/2"
+      },
+      {
+        "name": "No link",
+        "blurb": "x",
+        "link": "http://insecure.test/s/3"
+      },
+      {
+        "name": "Long one",
+        "blurb": "word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word ",
+        "link": "https://example-marketplace.test/s/4",
+        "code": "print('secret sauce')"
+      }
+    ]
+  }
+}

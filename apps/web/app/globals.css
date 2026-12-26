@@ -1,0 +1,251 @@
+@import 'tailwindcss';
+
+/* Tailwind only scans the app by default; the shared components live in a
+ * sibling package, so without this their classes would be silently missing. */
+@source "../../../packages/ui/src";
+
+/* ---------------------------------------------------------------------------
+ * Fortitude design tokens: the Kisa "paper" palette (docs/design/kisa/kisa.css).
+ *
+ * Do not add a hex anywhere else: add a token here. Every colour below becomes
+ * a Tailwind utility by name (bg-raised, text-fg-3, border-line-strong ...).
+ *
+ * The token NAMES are the ones the app has always used, so screens and the
+ * class-name tests in packages/ui keep working; only the values moved to the
+ * design. The design's own names are added beside them (kisa, paper-2, ...).
+ *
+ * Text is only ever fg, fg-2, fg-3, or a meaning colour (up, down, amber,
+ * link). WCAG contrast, measured against the backgrounds each is set on:
+ *   fg    #15161a  16.6:1 on bg, 18.1 on raised, 15.3 on hover
+ *   fg-2  #4a4c55   7.9:1 on bg,  8.6 on raised,  7.2 on hover
+ *   fg-3  #66686f   5.1:1 on bg,  5.6 on raised,  5.0 on high, 4.7 on hover.
+ *         The design's ink-3 (#8a8c96) is 3.4:1 on white, below AA for body
+ *         text, so fg-3 is darkened to the nearest grey that passes 4.5:1 on
+ *         every surface it sits on.
+ *
+ * Meaning colours used as TEXT must reach 4.5:1 on white, paper and paper-2
+ * (and on the soft tints they sit in), so they are darker cousins of the
+ * design's hues. Measured (white / paper / paper-2 / weakest soft tint):
+ *   up        #127543  5.75 / 5.28 / 4.87 / 4.99 (risk-band)
+ *   down      #b83a26  5.72 / 5.25 / 4.85 / 4.96 (risk-band)
+ *   amber     #875c00  5.90 / 5.41 / 5.00 / 5.11 (risk-band)
+ *   link      #2552f0  5.93 / 5.44 / 5.02 / 5.08 (info-bg)
+ *   kisa-deep #0b7a40  5.42 / 4.98 / 4.59 / 4.65 (info-bg); 4.85 on kisa-soft
+ * The design's own, softer hues stay as `gain`, `risk`, `amber-bright` and
+ * `go`, for tints, marks, bars, dots and LARGE figures only (WCAG large text,
+ * 24px+ or 18.66px+ bold, needs 3:1): gain #1a9e5c 3.45 / 3.17 / 2.92,
+ * risk #e5533d 3.73 / 3.42 / 3.16, amber-bright #c98a12 2.95 (marks only,
+ * never text). Never set small text in them.
+ * `line-faint` is for control borders only, never text.
+ * ------------------------------------------------------------------------- */
+
+@theme {
+  --font-sans:
+    'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
+    sans-serif;
+  /* Headings and the big rupee figures. */
+  --font-display: 'Inter Tight', 'Inter', ui-sans-serif, system-ui, sans-serif;
+  /* Order IDs and code. Figures use `num` (tabular Inter), not this. */
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+
+  /* Surfaces */
+  --color-bg: #f7f5f0; /* page: paper */
+  --color-surface: #ffffff; /* top bar menus, footer, card foot */
+  --color-raised: #ffffff; /* widgets, cards */
+  --color-high: #f5f3ed; /* inset rows, command bar, opened details */
+  --color-hover: #efece4; /* hover, neutral pills: paper-2 */
+  --color-paper-2: #efece4;
+
+  /* Lines */
+  --color-line: #ece8df; /* dividers inside a card */
+  --color-line-strong: #e6e2d8; /* card borders */
+  --color-line-faint: #d9d4c7; /* control borders; never text */
+
+  /* Text */
+  --color-fg: #15161a; /* ink */
+  --color-fg-2: #4a4c55; /* labels, sub-lines */
+  --color-fg-3: #66686f; /* row keys, timestamps (see contrast note) */
+
+  /* Meaning. Green up, red down: Indian screens follow that convention.
+     Red is only ever "what you can lose". */
+  --color-up: #127543; /* gains, Protected: text, AA */
+  --color-up-bright: #1fbf6a; /* chart strokes */
+  --color-down: #b83a26; /* losses, most you can lose: text, AA */
+  --color-stop: #15161a; /* STOP: a calm black pill with a red dot */
+  --color-amber: #875c00; /* AI-filled values, assumptions: text, AA */
+  --color-amber-strong: #b83a26; /* the alerts count (white text on it) */
+  --color-link: #2552f0; /* links, disclosures */
+  --color-link-hover: #1d3fd6;
+  --color-accent: #2552f0; /* one primary action per view: go */
+  --color-accent-deep: #1d3fd6;
+  /* The design's hues: tints, marks, bars, dots and large figures only. */
+  --color-gain: #1a9e5c;
+  --color-risk: #e5533d;
+  --color-amber-bright: #c98a12;
+  --color-go: #2b59ff;
+
+  /* Kisa, the companion. Green here means "Kisa is here", not profit. */
+  --color-kisa: #1fbf6a;
+  --color-kisa-deep: #0b7a40; /* text on kisa-soft, AA */
+  --color-kisa-soft: #e3f7ec;
+  --color-kisa-glow: rgba(31, 191, 106, 0.28);
+
+  /* Tints, each used on its own border */
+  --color-protected-bg: #e4f5ec;
+  --color-protected-line: rgba(26, 158, 92, 0.32);
+  --color-risk-band: #fdebe7;
+  --color-warn-bg: #fbf1db;
+  --color-warn-line: #f1d9a6;
+  --color-info-bg: #e8edff;
+  --color-info-line: rgba(43, 89, 255, 0.3);
+  --color-nudge-line: #cdeedb;
+
+  /* Shape */
+  --radius-control: 10px; /* buttons and inputs */
+  --radius-section: 14px; /* inset rows, details */
+  --radius-card: 24px; /* widgets and cards */
+  --radius-slide: 9999px;
+  --radius-kisa-sm: 10px;
+  --radius-kisa: 16px;
+  --radius-kisa-lg: 24px;
+  --radius-kisa-xl: 32px;
+  --shadow-card: 0 1px 2px rgba(21, 22, 26, 0.04), 0 8px 24px rgba(21, 22, 26, 0.06);
+  --shadow-soft: 0 1px 2px rgba(21, 22, 26, 0.04), 0 8px 24px rgba(21, 22, 26, 0.06);
+  --shadow-lift: 0 2px 6px rgba(21, 22, 26, 0.05), 0 24px 60px rgba(21, 22, 26, 0.12);
+  --shadow-go: 0 6px 18px rgba(43, 89, 255, 0.28);
+
+  --ease-kisa: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  --animate-shine: shine 2.6s linear infinite;
+  --animate-rise: rise 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-bob: bob 3.4s ease-in-out infinite;
+  --animate-ping-soft: ping-soft 2.4s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
+
+  @keyframes shine {
+    from {
+      background-position: 200% 0;
+    }
+    to {
+      background-position: -200% 0;
+    }
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(10px) scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes bob {
+    0%,
+    100% {
+      transform: translateY(0) rotate(0);
+    }
+    50% {
+      transform: translateY(-3px) rotate(-4deg);
+    }
+  }
+  @keyframes ping-soft {
+    0% {
+      transform: scale(0.9);
+      opacity: 0.6;
+    }
+    100% {
+      transform: scale(1.35);
+      opacity: 0;
+    }
+  }
+}
+
+:root {
+  color-scheme: light;
+}
+
+html {
+  /* Digits never change width, so a ticking price does not jiggle the layout. */
+  font-feature-settings:
+    'tnum' 1,
+    'cv11' 1;
+}
+
+body {
+  background:
+    radial-gradient(1200px 600px at 85% -10%, rgba(31, 191, 106, 0.1), transparent 60%),
+    radial-gradient(900px 500px at -10% 10%, rgba(43, 89, 255, 0.06), transparent 60%),
+    var(--color-bg);
+  background-attachment: fixed;
+  color: var(--color-fg);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+@layer base {
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--color-link);
+  outline-offset: 2px;
+}
+
+/* A text box inside a pill that draws its own focus ring (the search and ask
+   bars use `focus-within:ring-*`) must not draw a second, square one inside it. */
+[class*='focus-within:ring'] input:focus-visible {
+  outline: none;
+}
+
+/* Reusable primitives. */
+@utility panel {
+  background-color: var(--color-raised);
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+/* Every figure in a column: tabular Inter, so digits line up without the
+   typewriter look of a monospace face. */
+@utility num {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
+}
+
+/* The design's big rupee figure: display face, tight, tabular. */
+@utility money {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Kisa's spotlight: dims the page and cuts a soft hole around the target. */
+@utility kisa-spot {
+  box-shadow:
+    0 0 0 9999px rgba(21, 22, 26, 0.42),
+    0 0 0 3px var(--color-kisa),
+    0 0 30px 6px var(--color-kisa-glow);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -1,0 +1,26 @@
+{
+ "success": true,
+ "result": {
+  "symbol": "SLVONUSD",
+  "product_id": 9001,
+  "contract_type": "perpetual_futures",
+  "contract_value": "0.1",
+  "tick_size": "0.01",
+  "mark_price": "50.45361014",
+  "spot_price": "50.403",
+  "close": 50.45,
+  "open": 50.96,
+  "high": 51.46,
+  "low": 49.95,
+  "quotes": {
+   "best_bid": "50.44",
+   "best_ask": "50.46",
+   "bid_size": "910",
+   "ask_size": "3643"
+  },
+  "funding_rate": "0.005",
+  "volume": 64865.537,
+  "time": "2026-11-02T04:00:00.000000Z",
+  "timestamp": 1793642400000000
+ }
+}

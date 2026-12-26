@@ -1,0 +1,28 @@
+{
+  "name": "Gold trend on two horizons",
+  "version": 1,
+  "instrument": "GOLD",
+  "timeframe": "1d",
+  "source": {
+    "idea": "Time-series trend following on more than one horizon: hold gold only while it is up over the past month and above both its 50-day and 200-day averages.",
+    "url": "https://en.wikipedia.org/wiki/Trend_following"
+  },
+  "cases": [
+    {
+      "id": "trend",
+      "label": "Long while gold is up on the month and above its 50- and 200-day averages",
+      "direction": "long",
+      "entry": {
+        "all_of": [
+          { "type": "ma", "kind": "sma", "period": 200, "op": "above" },
+          { "type": "ma", "kind": "sma", "period": 50, "op": "above" },
+          { "type": "price_change", "window_hours": 720, "op": ">=", "pct": "0" }
+        ]
+      },
+      "signal_exit": {
+        "all_of": [{ "type": "ma", "kind": "sma", "period": 50, "op": "below" }]
+      },
+      "stop": { "pct_from_entry": "4" }
+    }
+  ]
+}

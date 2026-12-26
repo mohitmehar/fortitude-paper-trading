@@ -1,0 +1,96 @@
+{
+  "comment": "US events from 17 Nov to 10 Dec 2026 (three weeks, plus the FOMC decision on 9 Dec and November CPI on 10 Dec, which land just after the window). Each one was checked against its primary source on 17 Nov 2026, recorded in source_note. Times are UTC; US Eastern is UTC-5 for the whole window. Left out because no primary source confirmed it: the Thanksgiving-week jobless claims release (DOL normally moves it to Wednesday 25 Nov, but its 2026 notice could not be read).",
+  "checked_on": "2026-11-17",
+  "events": [
+    {
+      "kind": "earnings",
+      "title": "Nvidia results",
+      "instruments": ["NVDABUSD", "QQQBUSD", "SPYBUSD"],
+      "starts_at": "2026-11-17T21:20:00Z",
+      "importance": "high",
+      "source_url": "https://investor.nvidia.com/news/press-release-details/2026/NVIDIA-Sets-Conference-Call-for-Third-Quarter-Financial-Results/default.aspx",
+      "source_note": "NVIDIA IR, 28 Oct 2026: Q3 FY2027 results at about 1:20 p.m. PT on 17 Nov, call at 2 p.m. PT."
+    },
+    {
+      "kind": "EIA",
+      "title": "US oil stockpiles",
+      "instruments": ["OILUSD"],
+      "starts_at": "2026-11-18T15:30:00Z",
+      "importance": "medium",
+      "source_url": "https://www.eia.gov/petroleum/supply/weekly/schedule.php",
+      "source_note": "EIA Weekly Petroleum Status Report schedule: Wednesdays 10:30 a.m. ET; no 2026 exception for this week."
+    },
+    {
+      "kind": "CLAIMS",
+      "title": "US weekly jobless claims",
+      "instruments": ["XAUTUSD", "SLVONUSD", "QQQBUSD", "SPYBUSD"],
+      "starts_at": "2026-11-19T13:30:00Z",
+      "importance": "low",
+      "source_url": "https://www.dol.gov/ui/data.pdf",
+      "source_note": "US Labor Department weekly claims release, embargoed to 8:30 a.m. ET each Thursday (12 Nov 2026 release)."
+    },
+    {
+      "kind": "EIA",
+      "title": "US oil stockpiles",
+      "instruments": ["OILUSD"],
+      "starts_at": "2026-11-25T15:30:00Z",
+      "importance": "medium",
+      "source_url": "https://www.eia.gov/petroleum/supply/weekly/schedule.php",
+      "source_note": "EIA Weekly Petroleum Status Report schedule: Wednesdays 10:30 a.m. ET; no 2026 exception for this week."
+    },
+    {
+      "kind": "EIA",
+      "title": "US oil stockpiles",
+      "instruments": ["OILUSD"],
+      "starts_at": "2026-12-02T15:30:00Z",
+      "importance": "medium",
+      "source_url": "https://www.eia.gov/petroleum/supply/weekly/schedule.php",
+      "source_note": "EIA Weekly Petroleum Status Report schedule: Wednesdays 10:30 a.m. ET; no 2026 exception for this week."
+    },
+    {
+      "kind": "CLAIMS",
+      "title": "US weekly jobless claims",
+      "instruments": ["XAUTUSD", "SLVONUSD", "QQQBUSD", "SPYBUSD"],
+      "starts_at": "2026-12-03T13:30:00Z",
+      "importance": "low",
+      "source_url": "https://www.dol.gov/ui/data.pdf",
+      "source_note": "US Labor Department weekly claims release, embargoed to 8:30 a.m. ET each Thursday (12 Nov 2026 release)."
+    },
+    {
+      "kind": "JOBS",
+      "title": "US jobs report",
+      "instruments": ["XAUTUSD", "SLVONUSD", "OILUSD", "QQQBUSD", "SPYBUSD", "NVDABUSD", "TSLABUSD", "AAPLBUSD"],
+      "starts_at": "2026-12-04T13:30:00Z",
+      "importance": "high",
+      "source_url": "https://www.bls.gov/schedule/2026/home.htm",
+      "source_note": "BLS 2026 release schedule: Employment Situation for November 2026, Fri 4 Dec, 8:30 a.m. ET."
+    },
+    {
+      "kind": "EIA",
+      "title": "US oil stockpiles",
+      "instruments": ["OILUSD"],
+      "starts_at": "2026-12-09T15:30:00Z",
+      "importance": "medium",
+      "source_url": "https://www.eia.gov/petroleum/supply/weekly/schedule.php",
+      "source_note": "EIA Weekly Petroleum Status Report schedule: Wednesdays 10:30 a.m. ET; no 2026 exception for this week."
+    },
+    {
+      "kind": "FOMC",
+      "title": "US rate decision",
+      "instruments": ["XAUTUSD", "SLVONUSD", "OILUSD", "QQQBUSD", "SPYBUSD", "NVDABUSD", "TSLABUSD", "AAPLBUSD"],
+      "starts_at": "2026-12-09T19:00:00Z",
+      "importance": "high",
+      "source_url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+      "source_note": "Federal Reserve FOMC calendar: meeting 8-9 Dec 2026 (with projections). Statement at 2:00 p.m. ET, as for the 28 Oct 2026 statement."
+    },
+    {
+      "kind": "CPI",
+      "title": "US inflation figures",
+      "instruments": ["XAUTUSD", "SLVONUSD", "OILUSD", "QQQBUSD", "SPYBUSD", "NVDABUSD", "TSLABUSD", "AAPLBUSD"],
+      "starts_at": "2026-12-10T13:30:00Z",
+      "importance": "high",
+      "source_url": "https://www.bls.gov/schedule/2026/home.htm",
+      "source_note": "BLS 2026 release schedule: Consumer Price Index for November 2026, Thu 10 Dec, 8:30 a.m. ET."
+    }
+  ]
+}

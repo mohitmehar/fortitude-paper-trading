@@ -1,0 +1,45 @@
+{
+  "name": "BTC breakout v2",
+  "version": 2,
+  "venue": "DELTA",
+  "universe": { "type": "symbols", "symbols": ["BTCUSDT"] },
+  "timeframe": "1h",
+  "direction": "long",
+  "entry": {
+    "all": [
+      {
+        "left": { "price": "close" },
+        "op": "crosses_above",
+        "right": { "indicator": "sma", "period": 50 }
+      },
+      {
+        "left": { "field": "volume" },
+        "op": ">=",
+        "right": { "indicator": "sma_volume", "period": 20, "multiplier": 2 }
+      }
+    ]
+  },
+  "exit": {
+    "any": [
+      { "take_profit_pct": 8 },
+      { "stop_loss_pct": 3 },
+      { "max_holding_hours": 72 },
+      { "funding_exceeds_bps": 5 }
+    ]
+  },
+  "position": { "leverage": 5, "margin_mode": "isolated" },
+  "sizing": { "type": "fixed_margin", "margin": 1000 },
+  "costs": { "fees": "venue_default", "slippage_bps": 5, "funding": "actual" },
+  "assumptions": [
+    {
+      "field": "entry.all[1].right",
+      "text": "Took 'usual volume' as the 20-bar average",
+      "confirmed": false
+    },
+    {
+      "field": "position.leverage",
+      "text": "You didn't name a leverage, so I used 5x. At 5x this liquidates about 19% below entry.",
+      "confirmed": false
+    }
+  ]
+}

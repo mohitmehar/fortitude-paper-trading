@@ -1,0 +1,27 @@
+{
+  "name": "Gold trend, quick exit",
+  "version": 1,
+  "instrument": "GOLD",
+  "timeframe": "1d",
+  "source": {
+    "idea": "Channel breakout trend following: buy a new 20-day high while above the long-term average, leave when the close falls below the 20-day average.",
+    "url": "https://en.wikipedia.org/wiki/Breakout_(technical_analysis)"
+  },
+  "cases": [
+    {
+      "id": "trend",
+      "label": "Long on a 20-day high in an uptrend, out below the 20-day average",
+      "direction": "long",
+      "entry": {
+        "all_of": [
+          { "type": "ma", "kind": "sma", "period": 100, "op": "above" },
+          { "type": "range_break", "days": 20, "op": "breaks_high" }
+        ]
+      },
+      "signal_exit": {
+        "all_of": [{ "type": "ma", "kind": "sma", "period": 20, "op": "below" }]
+      },
+      "stop": { "pct_from_entry": "3" }
+    }
+  ]
+}

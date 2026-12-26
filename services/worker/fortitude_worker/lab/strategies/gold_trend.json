@@ -1,0 +1,45 @@
+{
+  "name": "Gold trend-follower",
+  "version": 1,
+  "instrument": "GOLD",
+  "timeframe": "1d",
+  "source": {
+    "idea": "Trend following: hold gold while its price is above its long-term average and breaking to new highs.",
+    "url": "https://en.wikipedia.org/wiki/Trend_following"
+  },
+  "cases": [
+    {
+      "id": "trend",
+      "label": "Long in an established uptrend",
+      "direction": "long",
+      "entry": {
+        "all_of": [
+          {
+            "type": "ma",
+            "kind": "sma",
+            "period": 100,
+            "op": "above"
+          },
+          {
+            "type": "range_break",
+            "days": 20,
+            "op": "breaks_high"
+          }
+        ]
+      },
+      "signal_exit": {
+        "all_of": [
+          {
+            "type": "ma",
+            "kind": "sma",
+            "period": 50,
+            "op": "below"
+          }
+        ]
+      },
+      "stop": {
+        "pct_from_entry": "3"
+      }
+    }
+  ]
+}

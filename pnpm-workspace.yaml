@@ -1,0 +1,33 @@
+packages:
+  - 'apps/*'
+  - 'packages/core-ts'
+  - 'packages/schemas/ts'
+  - 'packages/ui'
+
+# packages/core-py and packages/schemas/py are uv workspace members, not pnpm ones.
+
+# pnpm refuses to run a dependency's install scripts unless we say so, which is
+# the behaviour we want: a postinstall script is arbitrary code running on a
+# machine that will hold Delta keys. Every dependency that wants to run one has
+# to be listed in one of these two lists, so the decision is recorded rather
+# than defaulted.
+
+# Allowed to run its install script.
+onlyBuiltDependencies:
+  # Vitest's bundler; its optional native binary is what makes the suite fast.
+  - esbuild
+
+# Deliberately NOT allowed to run its install script, and not a problem.
+ignoredBuiltDependencies:
+  # unrs-resolver is the native resolver under eslint-import-resolver-typescript,
+  # which eslint-config-next pulls in. It ships a prebuilt binary per platform
+  # and only falls back to compiling from source, so skipping its postinstall
+  # costs nothing here and keeps a Rust toolchain out of the install path.
+  - unrs-resolver
+
+# pnpm 12 fails the install outright when any dependency's build script was
+# skipped, even one listed in ignoredBuiltDependencies above. The decision is
+# recorded in these two lists, which is the property we wanted; the hard failure
+# on top of it only breaks `pnpm install` in CI. A new dependency that wants to
+# run a script still shows up as a warning and has to be added to a list.
+strictDepBuilds: false

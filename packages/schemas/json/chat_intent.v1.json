@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fortitude.app/schemas/chat_intent.v1.json",
+  "title": "Chat intent",
+  "description": "What the model may return when it reads one message typed in Chat trade: which kind of thing he asked for, and the few values his own words named. It is a label, never an order: the model has no order tool, every number on the card that follows is computed by code, and code checks each value here against his words before using it. A value code cannot find in his words is dropped; a value the model chose renders amber until he confirms it (rule 4). A reply that fails this schema is treated as a question.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["kind", "instrument", "side", "rupees_at_risk", "limit_price_rupees"],
+  "properties": {
+    "kind": {
+      "enum": ["trade", "limit", "rule", "backtest", "question"],
+      "description": "trade: open a trade now at the live price. limit: open a trade only when the price reaches a level he named. rule: something that should happen whenever a condition holds (an indicator, a percentage move, a time). backtest: how something would have done in the past. question: anything else."
+    },
+    "instrument": {
+      "enum": ["gold", "silver", "crude", "qqqx", "spyx", "nvdax", "tslax", "aaplx", null],
+      "description": "The market his words name, or null. crude is oil, qqqx the Nasdaq 100, spyx the S&P 500, nvdax Nvidia, tslax Tesla, aaplx Apple."
+    },
+    "side": {
+      "enum": ["buy", "sell", null],
+      "description": "buy for up, long or buy; sell for down, short or sell; null when he did not say."
+    },
+    "rupees_at_risk": {
+      "type": ["string", "null"],
+      "pattern": "^[0-9]{1,7}$",
+      "description": "Whole rupees he said he would risk or lose, digits only, exactly as he wrote them; null when he did not say."
+    },
+    "limit_price_rupees": {
+      "type": ["string", "null"],
+      "pattern": "^[0-9]{1,9}(\\.[0-9]{1,2})?$",
+      "description": "The rupee price he named for the entry, digits only, exactly as he wrote it; null when he did not name one."
+    }
+  }
+}

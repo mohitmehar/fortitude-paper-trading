@@ -1,0 +1,26 @@
+{
+ "success": true,
+ "result": {
+  "symbol": "NVDABUSD",
+  "product_id": 9005,
+  "contract_type": "perpetual_futures",
+  "contract_value": "0.01",
+  "tick_size": "0.01",
+  "mark_price": "200.49335639",
+  "spot_price": "200.293",
+  "close": 200.49,
+  "open": 202.5,
+  "high": 204.5,
+  "low": 198.49,
+  "quotes": {
+   "best_bid": "200.48",
+   "best_ask": "200.50",
+   "bid_size": "3215",
+   "ask_size": "621"
+  },
+  "funding_rate": "0.005",
+  "volume": 58482.525,
+  "time": "2026-11-02T04:00:00.000000Z",
+  "timestamp": 1793642400000000
+ }
+}

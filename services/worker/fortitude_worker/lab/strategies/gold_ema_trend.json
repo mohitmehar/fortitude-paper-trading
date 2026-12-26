@@ -1,0 +1,27 @@
+{
+  "name": "Gold trend, back above its 20-day average",
+  "version": 1,
+  "instrument": "GOLD",
+  "timeframe": "1d",
+  "source": {
+    "idea": "Moving-average trend following: buy when the close climbs back above its 20-day average while above the 50-day one, leave below the 50-day average.",
+    "url": "https://en.wikipedia.org/wiki/Moving_average_crossover"
+  },
+  "cases": [
+    {
+      "id": "trend",
+      "label": "Long when gold closes back above its 20-day average in an uptrend",
+      "direction": "long",
+      "entry": {
+        "all_of": [
+          { "type": "ma", "kind": "ema", "period": 50, "op": "above" },
+          { "type": "ma", "kind": "ema", "period": 20, "op": "crosses_above" }
+        ]
+      },
+      "signal_exit": {
+        "all_of": [{ "type": "ma", "kind": "ema", "period": 50, "op": "below" }]
+      },
+      "stop": { "pct_from_entry": "3" }
+    }
+  ]
+}

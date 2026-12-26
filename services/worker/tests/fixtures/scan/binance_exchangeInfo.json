@@ -1,0 +1,23 @@
+{
+  "serverTime": 1762500000000,
+  "symbols": [
+    {
+      "symbol": "BTCUSDT",
+      "filters": [
+        {
+          "filterType": "PRICE_FILTER",
+          "tickSize": "0.10"
+        }
+      ]
+    },
+    {
+      "symbol": "ETHUSDT",
+      "filters": [
+        {
+          "filterType": "PRICE_FILTER",
+          "tickSize": "0.01"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+ "success": true,
+ "result": {
+  "symbol": "AAPLBUSD",
+  "product_id": 9007,
+  "contract_type": "perpetual_futures",
+  "contract_value": "0.01",
+  "tick_size": "0.01",
+  "mark_price": "250.71846082",
+  "spot_price": "250.468",
+  "close": 250.72,
+  "open": 253.23,
+  "high": 255.73,
+  "low": 248.21,
+  "quotes": {
+   "best_bid": "250.71",
+   "best_ask": "250.73",
+   "bid_size": "3561",
+   "ask_size": "3170"
+  },
+  "funding_rate": "0.005",
+  "volume": 77495.559,
+  "time": "2026-11-02T04:00:00.000000Z",
+  "timestamp": 1793642400000000
+ }
+}

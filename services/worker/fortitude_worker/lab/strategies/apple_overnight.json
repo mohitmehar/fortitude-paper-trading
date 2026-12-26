@@ -1,0 +1,20 @@
+{
+  "name": "Apple overnight hold",
+  "version": 1,
+  "instrument": "APPLE",
+  "timeframe": "1h",
+  "source": {
+    "idea": "The overnight effect: buy when the US market closes and sell once it has opened again the next trading day.",
+    "url": "https://en.wikipedia.org/wiki/Market_anomaly"
+  },
+  "cases": [
+    {
+      "id": "overnight",
+      "label": "Long from the US close to the next US open",
+      "direction": "long",
+      "entry": { "all_of": [{ "type": "us_session", "state": "closes" }] },
+      "signal_exit": { "all_of": [{ "type": "us_session", "state": "is_open" }] },
+      "stop": { "pct_from_entry": "2" }
+    }
+  ]
+}

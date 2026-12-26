@@ -1,0 +1,12 @@
+{
+  "extends": "../../../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "resolveJsonModule": true,
+    "allowSyntheticDefaultImports": true,
+    // The schema and example JSON live one level up, beside the Python package,
+    // so both languages read exactly the same files.
+    "rootDir": ".."
+  },
+  "include": ["src/**/*.ts", "../json/*.json", "../examples/*.json"]
+}

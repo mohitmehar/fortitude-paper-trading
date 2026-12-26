@@ -1,0 +1,138 @@
+# Local development in containers (handover 3.5).
+#
+# OPTIONAL on this project. The development laptop has 7.8 GB of RAM and no
+# Docker, so the default local path is native - a Windows PostgreSQL service and
+# the services run by `node scripts/dev.mjs`. See
+# docs/adr/0002-local-toolchain.md.
+#
+# This file is still the reference topology, it is what `make dev-docker` runs,
+# and it is what CI's e2e job brings up. Keep it working.
+#
+#   make dev-docker        # everything
+#   docker compose up postgres mailpit    # just the dependencies
+
+name: fortitude
+
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: dev_postgres_pw
+      POSTGRES_DB: fortitude
+    ports:
+      - '5432:5432'
+    volumes:
+      - fortitude_pgdata:/var/lib/postgresql/data
+      # Creates the six login roles. Migrations run separately, through
+      # `make migrate`, as fortitude_migrator.
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d fortitude']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # One-time codes and alert email land here instead of being sent.
+  mailpit:
+    image: axllent/mailpit
+    ports:
+      - '8025:8025' # web UI
+      - '1025:1025' # SMTP
+    environment:
+      MP_SMTP_AUTH_ACCEPT_ANY: 1
+      MP_SMTP_AUTH_ALLOW_INSECURE: 1
+
+  api:
+    build:
+      context: .
+      dockerfile: docker/python.Dockerfile
+      target: api
+    command:
+      ['uvicorn', 'fortitude_api.main:app', '--host', '0.0.0.0', '--port', '8000', '--reload']
+    environment:
+      FORTITUDE_ENV: local
+      SERVICE_NAME: api
+      SMTP_HOST: mailpit
+      SMTP_PORT: '1025'
+    env_file:
+      - path: .env
+        required: false
+    ports:
+      - '8000:8000'
+    volumes:
+      - ./services/api:/app/services/api
+      - ./packages:/app/packages
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  engine:
+    build:
+      context: .
+      dockerfile: docker/python.Dockerfile
+      target: engine
+    environment:
+      FORTITUDE_ENV: local
+      SERVICE_NAME: engine
+      METRICS_BIND: 0.0.0.0
+    env_file:
+      - path: .env
+        required: false
+    ports:
+      - '9101:9101' # health and metrics
+    volumes:
+      - ./services/engine:/app/services/engine
+      - ./packages:/app/packages
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  worker:
+    build:
+      context: .
+      dockerfile: docker/python.Dockerfile
+      target: worker
+    # One process for every queue locally; separate units in production.
+    command:
+      ['python', '-m', 'fortitude_worker', '--queues', 'default,ingest,backtest,evals,notify']
+    environment:
+      FORTITUDE_ENV: local
+      SERVICE_NAME: worker
+      SMTP_HOST: mailpit
+      SMTP_PORT: '1025'
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - ./services/worker:/app/services/worker
+      - ./packages:/app/packages
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  agent:
+    build:
+      context: .
+      dockerfile: docker/python.Dockerfile
+      target: agent
+    # Off until the agent block. `docker compose --profile agent up` starts it.
+    profiles: [agent]
+    environment:
+      FORTITUDE_ENV: local
+      SERVICE_NAME: agent
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - ./services/agent:/app/services/agent
+      - ./packages:/app/packages
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+# The web app runs on the host (`pnpm dev`), which is faster than in a container
+# and gives working hot reload.
+
+volumes:
+  fortitude_pgdata:

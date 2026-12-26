@@ -1,0 +1,225 @@
+# The static half of rule 3 (the model reaches nothing that can trade) and of
+# the venue adapter seam in CLAUDE.md under "Architecture".
+#
+# `make check` runs `lint-imports`. tests/guards/test_guards_catch_violation.py
+# plants a forbidden import and asserts this configuration rejects it, so the
+# guard itself is tested rather than trusted.
+#
+# **What the pivot changed.** Two contracts used to fence off `fortitude_signer`,
+# the one process allowed to decrypt a key and sign a venue request. Paper
+# trading removes key custody entirely, so that package is gone and the fence it
+# needed with it. What replaced it is the seam: `fortitude_core.venues` is the
+# only place that may speak to a venue or hold an HTTP/WebSocket client for one,
+# and everything else depends on the `VenueMarketData` and `Venue` protocols in
+# `fortitude_core.venues.base`. That is a wider rule than the signer's was - it
+# binds every service, not one - which is why it is three contracts below.
+
+[importlinter]
+root_packages =
+    fortitude_core
+    fortitude_api
+    fortitude_engine
+    fortitude_agent
+    fortitude_worker
+    fortitude_schemas
+# Needed by `venue-sdk-lives-only-behind-the-seam`: without it import-linter
+# builds its graph from first-party modules only and an `import httpx` is
+# invisible to the contract.
+include_external_packages = True
+
+# ---------------------------------------------------------------------------
+# The venue adapter seam
+# ---------------------------------------------------------------------------
+
+[importlinter:contract:venue-sdk-lives-only-behind-the-seam]
+name = Only fortitude_core.venues may hold a venue HTTP or WebSocket client
+type = forbidden
+source_modules =
+    fortitude_api
+    fortitude_engine
+    fortitude_agent
+    fortitude_worker
+    fortitude_core.audit
+    fortitude_core.config
+    fortitude_core.db
+    fortitude_core.logging
+    fortitude_core.model_gateway
+    fortitude_core.money
+    fortitude_core.repos
+    fortitude_core.testing
+    fortitude_core.timeutil
+forbidden_modules =
+    httpx
+    websockets
+# Only a *direct* import is a violation. The model gateway reaches a hosted
+# model API, not a venue, and a provider SDK is allowed to use httpx
+# internally.
+allow_indirect_imports = True
+# Two exemptions, named one import at a time rather than carved out of the
+# source list above, so that each is a visible decision and the rule stays whole
+# for everything else. Exempting a whole service would let any later module in
+# it raw-httpx a venue with nothing to stop it.
+#
+# 1. fortitude_agent.transport (Module 9) reaches the hosted MODEL api and is
+#    the only module in that service that opens a connection (its own test pins
+#    that). Not a venue client, so this one is settled.
+#
+# 2. fortitude_worker.scanner.fetch (Module 7) is the desk's public-data
+#    scanner, standing in for fortitude_core.net.safe_fetch until that lands.
+#    **SETTLED 12 Nov 2026, and settled by removal rather than by exemption.**
+#    Its ALLOWED_HOSTS used to include `api.india.delta.exchange`, which gave
+#    the repo two routes to the venue's public endpoints - this module and
+#    fortitude_core.venues.delta - against CLAUDE.md's "no mode may call a venue
+#    except through the adapter".
+#
+#    The owner chose the first of the three ways out: the scanner reads Binance
+#    and nothing else. So this entry no longer excuses a second route to a
+#    venue; it excuses an http client that reaches exactly one public host that
+#    we do not trade on. The rule itself is unchanged and unbent, which is the
+#    outcome worth having - a non-negotiable rule with a standing exemption in
+#    it is a rule being retired slowly.
+#
+#    It stays on this list because the module still holds its own httpx client.
+#    When fortitude_core.net.safe_fetch lands, this should route through it and
+#    the entry should go.
+ignore_imports =
+    fortitude_agent.transport -> httpx
+    fortitude_worker.scanner.fetch -> httpx
+    fortitude_worker.news.fetch -> httpx
+
+[importlinter:contract:concrete-adapters-are-private-to-the-seam]
+name = Nothing outside fortitude_core.venues imports a concrete venue adapter
+type = forbidden
+source_modules =
+    fortitude_api
+    fortitude_engine
+    fortitude_agent
+    fortitude_worker
+    fortitude_core.model_gateway
+    fortitude_core.money
+    fortitude_core.repos
+forbidden_modules =
+    fortitude_core.venues.delta
+    fortitude_core.venues.binance
+# One edge, named, and it is the other half of the seam rather than a hole in
+# it. `fortitude_core.venues.factory` is where settings become an adapter, so
+# that a worker or the engine can get a `VenueMarketData` without naming a
+# concrete class or opening a socket; Module 1 left `plan_sync` with no job body
+# precisely because there was nowhere to do that.
+#
+# Chains count in this contract (no `allow_indirect_imports`), and they should:
+# reaching the adapter through a helper is reaching the adapter. But the factory
+# *is* the seam - it lives inside `fortitude_core.venues`, it returns the
+# protocol, and `VenueMarketData` has no method that could place anything or
+# take a credential. So this removes exactly the factory's own edge and nothing
+# else: a service that imports `fortitude_core.venues.delta` itself still
+# breaks the contract, and so does one that reaches it through any other module.
+# `services/engine/tests/test_marketdata_seam.py` plants both and proves it.
+#
+# The second edge is the same exemption for the same reason, added 14 Nov 2026
+# when oil got a backup daily series. `open_backup_history` turns settings into
+# a `BackupHistory` - one method, candles, no credential, no mark price - so the
+# engine's loader can store Binance bars without naming `BinanceHistory`. The
+# alternative was a second httpx client inside `fortitude_engine`, which
+# `venue-sdk-lives-only-behind-the-seam` forbids and should.
+#
+# This does NOT loosen `paper-fills-never-use-backup-history` below. That
+# contract counts chains too, so it now also forbids the paper venue from
+# importing this factory - which is correct and is what we want. Today
+# `fortitude_engine.paper` imports neither, and
+# `services/engine/tests/test_marketdata_seam.py` plants both violations to
+# prove the configuration still rejects them.
+ignore_imports =
+    fortitude_core.venues.factory -> fortitude_core.venues.delta.market_data
+    fortitude_core.venues.factory -> fortitude_core.venues.binance.history
+    fortitude_core.venues.factory -> fortitude_core.venues.binance.symbol_map
+
+[importlinter:contract:paper-fills-never-use-backup-history]
+name = The paper venue never reads Binance history (spec 01, O1)
+type = forbidden
+source_modules =
+    fortitude_engine.paper
+forbidden_modules =
+    fortitude_core.venues.binance
+# Spec 01 names this contract explicitly. The reason is not tidiness: Binance's
+# XAUT/USDT and the venue's XAUTUSD are different instruments on different
+# books, and a paper fill priced on the wrong one would make every backtest
+# flattering in a way nobody could see from the result.
+
+# ---------------------------------------------------------------------------
+# The one order path
+# ---------------------------------------------------------------------------
+
+[importlinter:contract:only-engine-execution-places-orders]
+name = Only fortitude_engine.execution may drive the order-side adapter
+type = forbidden
+source_modules =
+    fortitude_api
+    fortitude_agent
+    fortitude_worker
+    fortitude_core
+    fortitude_engine.paper
+    fortitude_engine.risk
+    fortitude_engine.backtest
+    fortitude_engine.evaluator
+forbidden_modules =
+    fortitude_engine.execution
+
+[importlinter:contract:model-cannot-reach-orders]
+name = Model gateway and agent never reach orders or execution
+type = forbidden
+source_modules =
+    fortitude_core.model_gateway
+    fortitude_agent
+forbidden_modules =
+    fortitude_engine.orders
+    fortitude_engine.execution
+    fortitude_engine.stop
+
+[importlinter:contract:prompts-no-model-output]
+name = Prompt builders never read stored model output (R4b)
+type = forbidden
+source_modules =
+    fortitude_core.model_gateway.prompts
+    fortitude_agent.facts
+    fortitude_agent.prompts
+forbidden_modules =
+    fortitude_core.repos.ai_calls
+    fortitude_core.repos.agent_actions
+
+[importlinter:contract:agent-reads-no-model-output]
+name = Nothing in the thesis agent reads stored model output (R4b)
+type = forbidden
+source_modules =
+    fortitude_agent
+forbidden_modules =
+    fortitude_core.repos.ai_calls
+    fortitude_core.repos.agent_actions
+
+[importlinter:contract:agent-has-no-engine-or-api]
+name = The thesis agent imports nothing from the engine or the api
+type = forbidden
+source_modules =
+    fortitude_agent
+forbidden_modules =
+    fortitude_engine
+    fortitude_api
+
+[importlinter:contract:agent-model-path-never-reaches-the-store]
+name = Nothing on the thesis agent's model path can import its Postgres adapters
+type = forbidden
+source_modules =
+    fortitude_agent.facts
+    fortitude_agent.prompts
+    fortitude_agent.tools
+    fortitude_agent.gateway
+    fortitude_agent.transport
+    fortitude_agent.screen
+    fortitude_agent.wording
+    fortitude_agent.schemas
+forbidden_modules =
+    fortitude_agent.store
+# The adapters are real SQL, and two tables they can reach (ai_calls,
+# agent_actions) hold what the model wrote. This is the contract that keeps a
+# future import from putting a reader of those tables where a prompt is built.
+# Indirect imports count: a chain through any other module is still a way in.

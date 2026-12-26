@@ -1,0 +1,26 @@
+{
+ "success": true,
+ "result": {
+  "symbol": "QQQBUSD",
+  "product_id": 9003,
+  "contract_type": "perpetual_futures",
+  "contract_value": "0.01",
+  "tick_size": "0.01",
+  "mark_price": "597.34075065",
+  "spot_price": "596.743",
+  "close": 597.34,
+  "open": 603.31,
+  "high": 609.29,
+  "low": 591.37,
+  "quotes": {
+   "best_bid": "597.33",
+   "best_ask": "597.35",
+   "bid_size": "1631",
+   "ask_size": "2669"
+  },
+  "funding_rate": "0.005",
+  "volume": 33886.055,
+  "time": "2026-11-02T04:00:00.000000Z",
+  "timestamp": 1793642400000000
+ }
+}

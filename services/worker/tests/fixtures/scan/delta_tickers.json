@@ -1,0 +1,29 @@
+{
+  "success": true,
+  "result": [
+    {
+      "symbol": "BTCUSD",
+      "funding_rate": "0.01",
+      "oi": "5200",
+      "volume": 15000,
+      "turnover_usd": 1500000000.0,
+      "timestamp": 1762500000000000,
+      "quotes": {
+        "best_bid": "100099.5",
+        "best_ask": "100100.5"
+      }
+    },
+    {
+      "symbol": "ETHUSD",
+      "funding_rate": "-0.005",
+      "oi": "90000",
+      "volume": 40000,
+      "turnover_usd": 140000000.0,
+      "timestamp": 1762500000000000,
+      "quotes": {
+        "best_bid": "3499.5",
+        "best_ask": "3500.5"
+      }
+    }
+  ]
+}

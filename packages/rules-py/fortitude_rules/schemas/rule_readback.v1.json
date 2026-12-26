@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fortitude.app/schemas/rule_readback.v1.json",
+  "title": "Rule read-back",
+  "description": "What S20 renders. Built by code from a validated draft; no model text except each case's one-line label. A line with amber=true is a value he did not give and must confirm.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "instrument",
+    "cases",
+    "unsupported",
+    "footer",
+    "notes",
+    "amber_count",
+    "can_confirm",
+    "question"
+  ],
+  "properties": {
+    "instrument": { "type": ["string", "null"] },
+    "question": { "type": ["string", "null"] },
+    "amber_count": { "type": "integer", "minimum": 0 },
+    "can_confirm": { "type": "boolean" },
+    "cases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["case_id", "label", "lines", "unsupported_parts"],
+        "properties": {
+          "case_id": { "type": "string" },
+          "label": { "type": "string" },
+          "unsupported_parts": { "type": "array", "items": { "type": "string" } },
+          "lines": {
+            "type": "array",
+            "minItems": 3,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["kind", "text", "amber", "value_ref"],
+              "properties": {
+                "kind": { "enum": ["when", "then", "stop", "target", "time_exit", "signal_exit"] },
+                "text": { "type": "string" },
+                "amber": { "type": "boolean" },
+                "value_ref": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "unsupported": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["reason", "message", "quote", "nearest", "nearest_label", "needs_ack"],
+        "properties": {
+          "reason": { "type": "string" },
+          "message": { "type": "string" },
+          "quote": { "type": "string" },
+          "needs_ack": { "type": "boolean" },
+          "nearest_label": { "type": ["string", "null"] },
+          "nearest": { "type": ["object", "null"] }
+        }
+      }
+    },
+    "notes": { "type": "array", "items": { "type": "string" } },
+    "footer": { "type": "array", "items": { "type": "string" } }
+  }
+}

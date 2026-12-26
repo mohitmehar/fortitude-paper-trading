@@ -1,0 +1,330 @@
+name: CI
+
+# F1 wires the gates that `make check` runs, so a pull request is honestly green
+# or honestly red from the first milestone.
+#
+# F11 splits this into the job set handover 8.1 specifies - ts, py, db, guards,
+# schemas, e2e, security, licences - and adds evals.yml, testnet.yml and
+# deploy-box.yml. The checks themselves do not change; only how they are grouped
+# and what else runs beside them.
+
+# Changes to prose only start nothing: the free Actions minutes ran out on
+# 19 Nov 2026 and blocked every gate, so a docs edit must not spend them. Run
+# `make gate-local` for the same checks on your own computer.
+#
+# Minutes are kept to one run per pull request (owner's call, 26 Nov 2026):
+# - A draft runs nothing. Work stays a draft, checked by `make gate-local`, and
+#   CI runs when it is marked ready for review, then on each push after that.
+# - A merge to main does not run it again: the pull request already did.
+# - `workflow_dispatch` runs the whole set by hand, including the full-history
+#   secrets scan that used to run on every push to main.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
+      - 'LICENSE'
+      - 'THIRD_PARTY_NOTICES.md'
+  workflow_dispatch:
+
+# A second push to the same branch makes the first run's answer worthless.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: make check
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      # pnpm before setup-node: setup-node reads `packageManager` from
+      # package.json and shells out to pnpm, so pnpm has to exist first. And no
+      # `version:` here - package.json's `packageManager` field is the single
+      # source, and giving both makes the action refuse.
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          # The lockfiles decide. A cache keyed on them cannot serve a stale
+          # dependency set.
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+
+      - name: Install (frozen)
+        run: |
+          uv sync --all-packages --frozen
+          pnpm install --frozen-lockfile
+
+      # lint, types, guards, schemas diff, unit tests. Everything bar the
+      # database suite, e2e and the security scans, which have their own jobs.
+      - name: make check
+        run: make check
+
+  db:
+    name: database suite
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: fortitude
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+
+      - name: Install (frozen)
+        run: uv sync --all-packages --frozen
+
+      # A hard precondition from F3, not a convenience. The test harness does
+      # not create roles itself — it needs a superuser and a test suite that
+      # carries privileged SQL can change the thing it is measuring — so it
+      # checks this ran and *skips* if it did not. A skip that looks like a
+      # pass is the one outcome this job must not have, so this step runs
+      # unconditionally and `ON_ERROR_STOP=1` makes it fail loudly.
+      - name: Create the six login roles and their grants
+        env:
+          PGPASSWORD: postgres
+        run: psql -h localhost -U postgres -d fortitude -v ON_ERROR_STOP=1 -f db/init/00_roles.sql
+
+      # Migrate before the suite, not during it. The services' Postgres
+      # fixtures check that their own tables exist and skip when they do not,
+      # so without this they depend on db/tests happening to run first and
+      # applying the migrations through its own fixture. pytest-randomly makes
+      # no such promise: this job skipped 138 tests and passed them off as a
+      # green run until the skip guard below caught it.
+      - name: Migrate, so every suite finds the schema
+        env:
+          DATABASE_URL_MIGRATOR: postgresql://fortitude_migrator:dev_migrator_pw@localhost:5432/fortitude
+        run: make migrate
+
+      # Applies the migrations as fortitude_migrator, then runs the RLS,
+      # append-only, schema-invariant, migration and audit-writer suites. The
+      # URL here is the superuser one on purpose: the roles above do not exist
+      # until this job creates them, and the harness swaps in the migrator's
+      # credentials once they do (see _as_migrator in db/tests/conftest.py), so
+      # the schema is owned by the same role that owns it in production.
+      #
+      # The suite skips itself when it cannot reach a database or the roles are
+      # missing, which is right on a laptop and wrong here: a skipped database
+      # suite is a green job that proved nothing. So the output is checked for
+      # a skip as well as for a failure.
+      - name: Tests needing a real PostgreSQL
+        env:
+          TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/fortitude
+          # Licenses the two tests that run `alembic downgrade base`. Separate
+          # from the URL above because setting a URL says *where* to test, not
+          # that the database may be dropped - and on a laptop the only
+          # migrated database is usually the real one. Safe here: this Postgres
+          # is a service container that dies with the job. See
+          # `throwaway_database_was_named` in db/tests/conftest.py.
+          TEST_DATABASE_IS_THROWAWAY: '1'
+        run: |
+          set -o pipefail
+          make test-db 2>&1 | tee db-suite.log
+          if grep -qE '[0-9]+ skipped' db-suite.log; then
+            echo "::error::the database suite skipped tests; it is meant to run them here"
+            exit 1
+          fi
+
+  e2e:
+    name: end to end
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+
+    # The browser tests drive the REAL api, not a stand-in, so this job needs
+    # everything the api needs: Python, a migrated database, and prices in it.
+    # It used to need only Node, and failed with `uv: not found` the first time
+    # Playwright tried to start the api.
+    #
+    # **It makes no outbound call, and that is enforced rather than intended.**
+    # For a while this job fetched real prices in a step of its own and ran a
+    # pump against the venue's public endpoints every second, so a pull request
+    # could go red because a venue hiccuped - and CLAUDE.md says twice that CI
+    # never calls the network. Now `apps/web/e2e/support/serve_api.py` writes a
+    # venue fixture pack (recorded specs, tickers and book depth; a generated
+    # price history), serves it through the real adapter over a MockTransport,
+    # and patches `socket` so any connection or name lookup that is not
+    # loopback fails loudly. The browser is held to the same rule by Chromium's
+    # resolver rules in playwright.config.ts.
+    #
+    # The real feed still gets exercised: `.github/workflows/e2e-live.yml` runs
+    # this same suite against the venue nightly. It is not a gate, by design.
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: fortitude
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      # Dev role passwords, as db/init/00_roles.sql creates them. They reach
+      # nothing but this throwaway container.
+      DATABASE_URL_APP: postgresql://fortitude_app:dev_app_pw@localhost:5432/fortitude
+      # /admin reads tables only fortitude_admin is granted. Without this the
+      # api used to fall back to the app engine and 500 on the first such read.
+      DATABASE_URL_ADMIN: postgresql://fortitude_admin:dev_admin_pw@localhost:5432/fortitude
+      DATABASE_URL_SYSTEM: postgresql://fortitude_system:dev_system_pw@localhost:5432/fortitude
+      DATABASE_URL_MIGRATOR: postgresql://fortitude_migrator:dev_migrator_pw@localhost:5432/fortitude
+      OTP_PEPPER: dev-pepper-at-least-32-bytes-base64
+      # The default, set here so the gate says what it is: the harness writes a
+      # fixture pack and refuses every non-loopback connection. `live` is the
+      # nightly workflow's value and nothing else's.
+      FORTITUDE_E2E_VENUE: fixture
+      # The rupee rate is a constant, so no feed is asked for one. Rule 11
+      # blocks sizing on a rate over FX_RATE_MAX_AGE_HOURS old, and `source`
+      # carries `fixed_config` so nothing mistakes it for a reading.
+      USD_INR_SOURCE: fixed_config
+      USD_INR_FIXED_RATE: '90'
+      NEXT_TELEMETRY_DISABLED: '1'
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+
+      - name: Install Python packages (frozen)
+        run: uv sync --all-packages --frozen
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install (frozen)
+        run: pnpm install --frozen-lockfile
+
+      - name: Create the six login roles and their grants
+        env:
+          PGPASSWORD: postgres
+        run: psql -h localhost -U postgres -d fortitude -v ON_ERROR_STOP=1 -f db/init/00_roles.sql
+
+      - name: Migrate
+        run: make migrate
+
+      # No ingest step. The instruments, the candle history the leverage ladder
+      # counts over and the rupee rate are seeded by serve_api.py from the
+      # fixture pack, before the api answers /healthz - so `pnpm e2e` on a
+      # laptop does exactly what this job does, with no step to remember.
+      - name: Install Chromium
+        run: pnpm --filter @fortitude/web exec playwright install --with-deps chromium
+
+      - name: Playwright
+        run: pnpm e2e
+
+      # CI's reporters are `github` and `junit` (playwright.config.ts), so no
+      # HTML report is written: a failing test's trace, screenshot and page
+      # snapshot land in test-results/. That folder is what to keep. It used to
+      # upload playwright-report/ alone, which never exists here, so a red run
+      # kept nothing to look at.
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-results
+          path: |
+            apps/web/test-results/
+            apps/web/e2e-results.xml
+          if-no-files-found: warn
+          retention-days: 7
+
+  security:
+    name: secrets and audit
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          # gitleaks needs history: a diff on a pull request, all of it on a push.
+          fetch-depth: 0
+
+      # R9. A secret that reaches git has to be rotated, not deleted, so this
+      # runs on every pull request.
+      #
+      # The CLI rather than gitleaks-action: the action insists on writing and
+      # uploading results.sarif and fails the job when it cannot, which is a
+      # reporting detail standing in for the check itself. Pinned to the same
+      # version as .pre-commit-config.yaml, so the hook and CI agree.
+      - name: Install gitleaks
+        env:
+          GITLEAKS_VERSION: 8.24.3
+        run: |
+          url="https://github.com/gitleaks/gitleaks/releases/download"
+          curl -sSfL -o /tmp/gitleaks.tar.gz \
+            "${url}/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          tar -xzf /tmp/gitleaks.tar.gz -C /tmp gitleaks
+          sudo install -m 0755 /tmp/gitleaks /usr/local/bin/gitleaks
+          gitleaks version
+
+      # Only this pull request's commits. A secret committed and then removed is
+      # still a secret that has to be rotated, which is what the push scan is for.
+      - name: gitleaks (this pull request)
+        if: github.event_name == 'pull_request'
+        env:
+          RANGE: ${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}
+        run: |
+          gitleaks git . --config .gitleaks.toml --redact --no-banner \
+            --log-opts="$RANGE"
+
+      - name: gitleaks (full history)
+        if: github.event_name != 'pull_request'
+        run: gitleaks git . --config .gitleaks.toml --redact --no-banner
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+
+      - name: Install (frozen)
+        run: |
+          uv sync --all-packages --frozen
+          pnpm install --frozen-lockfile
+
+      - name: Dependency audit
+        run: make audit
