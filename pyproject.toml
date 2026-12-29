@@ -24,7 +24,7 @@ dev = [
     # pglast is deliberately absent: GPL-3.0-or-later, which R17 forbids even as
     # a dependency. docs/adr/0003-pglast-licence.md says what replaced it.
     "pip-audit>=2.7",
-    "pip-licenses>=5.0",
+    "pip-licenses>=6.0.2",
     "datamodel-code-generator>=0.26",
 ]
 
