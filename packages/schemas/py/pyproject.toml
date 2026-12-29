@@ -9,7 +9,7 @@ dependencies = [
 
 [dependency-groups]
 dev = [
-    "datamodel-code-generator>=0.26",
+    "datamodel-code-generator>=0.117.0",
     "jsonschema>=4.23",
 ]
 
