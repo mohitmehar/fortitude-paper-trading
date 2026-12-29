@@ -37,6 +37,24 @@ I am Mohit Jain, and I am not a coder. I set the product idea, the rules, the us
 
 That is why the project leans on written rules and automated checks: about 4,000 Python and web tests, plus test sets for the AI's answers. The rules in `CLAUDE.md` are mine to change, and a change that breaks one is meant to fail a check.
 
+The first product spec was written on 23 October 2026 and the invite-only beta opened on 27 November 2026.
+
+## Choices and trade-offs
+
+Each of these made the product safer or more honest, and each has a cost.
+
+| Choice | What it buys | What it costs |
+| --- | --- | --- |
+| Start from the rupees you can lose, not the size you want to buy | A beginner sees the worst case before anything else | Experienced traders who think in size and leverage get one extra step |
+| No trade without a stop, and leverage capped at 5x | No practice account is wiped out by one position | Traders who want 20x or 50x will not find it here |
+| The AI proposes, code works out every number, the trader approves | A wrong answer from the model cannot become a wrong order | The agent feels less "magic", and every new action needs its own card and checks |
+| Eight risk checks run twice, at card build and just before the order | A price that moved while the trader was reading is caught | More code on the order path, and some orders are refused late |
+| Old prices block new entries but never an exit | The trader can always cancel, stop or close | Entries pause whenever a price is more than 30 seconds old |
+| Practice fills use the live order book, with fees, tax and funding | Practice results are close to what real trading would give | Results look worse than on apps that fill at the last price for free |
+| Switched-on strategies ship off by default ([ADR 0015](docs/adr/0015-switched-on-runs-trade-on-paper.md)) | Nothing trades on a schedule until it is turned on on purpose | The feature is invisible until someone enables it |
+
+The smaller engineering calls, such as dropping a GPL library and changing the news source, are written up in [docs/adr](docs/adr).
+
 ## Running it
 
 You need Python 3.12 with [uv](https://docs.astral.sh/uv/), Node 24 with pnpm, and Postgres 17.
