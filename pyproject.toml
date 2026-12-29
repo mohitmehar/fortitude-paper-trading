@@ -15,17 +15,17 @@ dependencies = []
 # Installed into the workspace venv by `uv sync`, not shipped with any service.
 dev = [
     "pytest>=8.3",
-    "pytest-asyncio>=0.24",
+    "pytest-asyncio>=1.5.0",
     "pytest-cov>=6.0",
-    "mypy>=1.13",
-    "ruff>=0.7",
-    "import-linter>=2.1",
-    "httpx>=0.27",
+    "mypy>=2.5.0",
+    "ruff>=0.17.8",
+    "import-linter>=2.18",
+    "httpx>=0.29.0",
     # pglast is deliberately absent: GPL-3.0-or-later, which R17 forbids even as
     # a dependency. docs/adr/0003-pglast-licence.md says what replaced it.
     "pip-audit>=2.7",
     "pip-licenses>=5.0",
-    "datamodel-code-generator>=0.26",
+    "datamodel-code-generator>=0.117.0",
 ]
 
 # Alembic is not a dev tool: `make migrate` runs on the box as part of a deploy,
@@ -33,7 +33,7 @@ dev = [
 # and mypy along. `uv sync --group migrations` is that install.
 migrations = [
     "alembic>=1.14",
-    "sqlalchemy>=2.0",
+    "sqlalchemy>=2.1.10",
     "psycopg[binary]>=3.2",
 ]
 
