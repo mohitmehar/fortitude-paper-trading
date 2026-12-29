@@ -34,7 +34,7 @@ dev = [
 migrations = [
     "alembic>=1.14",
     "sqlalchemy>=2.0",
-    "psycopg[binary]>=3.2",
+    "psycopg[binary]>=3.3.11",
 ]
 
 [tool.uv.workspace]
